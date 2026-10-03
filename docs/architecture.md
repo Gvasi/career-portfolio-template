@@ -24,6 +24,12 @@ How the site is put together, what owns which state, and the invariants a change
 
 ## Motion invariants
 
+- Page roots include the header and content in one normal-flow block. Keep the
+  block in `ClientPageWrapper` and Privacy (Contact has its own): a fragment lets
+  Next.js scroll individual siblings and place main behind the sticky header.
+  Leave hash targeting and history scroll restoration to the router/browser;
+  do not reset scroll in pathname effects.
+
 - Every animation respects `prefers-reduced-motion`: `useMotionActivity` reports `reduced`, and reduced rendering shows the same content without cycling.
 - The hero and project reel rotate only while eligible: page visible, element intersecting, not paused by the reader. The hero terminal rotates every 4 000 ms of eligible dwell after a 450 ms entrance; hovering never pauses it; keyboard focus latches a pause that only the title-bar control clears. Projects autoplay every 6 500 ms while nothing is hovered, focused, selected, open or moving.
 - The closing invitation runs while at least 18% is in view and the page is visible. It restarts from the first phrase on re-entry; reduced motion, including preference changes during a visit, shows the first pair without timers. Its secondary phrases start 3 000 ms apart, with 600 ms exits and 700 ms entrances. Between phrase sets the primary exits for 600 ms, rests for 400 ms, enters for 1 000 ms, then waits 450 ms.

@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacyPage() {
-  return <><a href="#main-content" className="skip-link">Skip to main content</a><Header /><main id="main-content" className={styles.page}>
+  return <div><a href="#main-content" className="skip-link">Skip to main content</a><Header /><main id="main-content" className={styles.page}>
     <h1>Privacy</h1>
     <p className={styles.intro}>Your details are used to respond when you get in touch. Optional cookies are always your choice.</p>
     <section>
@@ -49,5 +49,5 @@ export default function PrivacyPage() {
       <h2>Your information</h2>
       <p>This site is managed by {site.name}. Hosting, security, email and scheduling services process information needed to run the site and handle requests. To access, correct or delete your information, or ask a privacy question, <a href={`mailto:${site.contactEmail}`}>email me</a>.</p>
     </section>
-  </main><Footer /></>
+  </main><Footer /></div>
 }

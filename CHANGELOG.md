@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Start page navigation above the sticky header, while preserving hash links
+  and Back/Forward scroll restoration. Add desktop and phone regression coverage.
+
 ## 1.0.0
 
 The first template edition.

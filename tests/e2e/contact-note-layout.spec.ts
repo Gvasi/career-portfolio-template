@@ -16,6 +16,8 @@ for (const width of [320, 375, 1280]) {
     await page.goto('/contact')
     const aside = page.locator('.contact-aside')
     const controls = page.locator('.contact-controls')
+    await expect(aside).toBeVisible()
+    await expect(controls).toBeVisible()
     const height = (await aside.boundingBox())!.height
     const top = (await controls.boundingBox())!.y
     const response = page.locator(width < 1024 ? '.contact-mobile-response [role="status"]' : '.hello-machine [role="status"]')

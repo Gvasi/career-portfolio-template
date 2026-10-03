@@ -38,5 +38,7 @@ export default function ClientPageWrapper({ children }: ClientPageWrapperProps) 
         }
     }, [])
 
-    return <>{children}</>
+    // A single normal-flow root gives Next.js a page-top scroll target. With a
+    // fragment it can scroll main beneath the sticky header during navigation.
+    return <div>{children}</div>
 }
