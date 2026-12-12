@@ -1,6 +1,7 @@
 import Link from '../IntentLink'
+import SoundToggle from './SoundToggle'
 import { ArrowUpRight } from 'lucide-react'
-import { SocialIcon } from '../SocialLinks'
+import { socialLinks, SocialIcon } from '../SocialLinks'
 import { site } from '@/config/site'
 import styles from '../SiteFrame.module.css'
 
@@ -42,8 +43,18 @@ export default function Footer() {
             <a href="https://www.gvasilakopoulos.com" target="_blank" rel="noopener noreferrer">George Vasilakopoulos</a>.
           </p>
         )}
+        {socialLinks.length > 0 && (
+          <nav className={styles.footerSocials} aria-label="Social profiles">
+            {socialLinks.map(link => (
+              <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${link.name} (opens in a new tab)`}>
+                <SocialIcon name={link.name} />
+              </a>
+            ))}
+          </nav>
+        )}
         <div className={styles.footerBase}>
           <small>© {new Date().getFullYear()} {site.name}. <span>All rights reserved.</span></small>
+          <SoundToggle />
           <nav aria-label="Footer navigation">
             <Link href="/">Home</Link><Link href="/about">About</Link><Link href="/contact">Contact</Link><a href="/privacy#cookies">Privacy</a>
           </nav>

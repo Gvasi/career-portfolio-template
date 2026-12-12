@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Calendar, Check, Clock, Mail, MapPin, Video } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import SocialRail from '@/components/layout/SocialRail'
 import { useMediaQuery } from '@/hooks/useMotionActivity'
 import { site } from '@/config/site'
 import { formatSlotTime, formatVisitorTimeZone } from '@/lib/contact/timeZone'
@@ -117,12 +116,10 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
   return (
     <div className="contact-page flex min-h-screen flex-col bg-[var(--c-bg)]">
       <a href="#main-content" className="skip-link">Skip to main content</a>
-      <SocialRail />
       <Header />
       <main id="main-content" className="contact-main flex-1 px-3 sm:px-6 lg:px-14">
         <div className="contact-workspace mx-auto max-w-[1120px] overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_20px_70px_-35px_rgba(6,37,74,0.3)] lg:grid lg:grid-cols-[320px_minmax(0,1fr)]">
           <aside className="contact-aside relative bg-[#06254A] text-white">
-            <p className="section-eyebrow section-eyebrow--inverse section-eyebrow--start mb-4 hidden lg:flex">A good place to start</p>
             <ConnectionHeading topic={form.selectedTopic} mode={form.mode} step={noteStep} />
             <ConnectionGraphic topic={form.selectedTopic} mode={form.mode} step={noteStep} />
             <div className="mt-5 hidden flex-wrap gap-x-5 lg:flex gap-y-3 text-sm text-slate-200 lg:flex-col">

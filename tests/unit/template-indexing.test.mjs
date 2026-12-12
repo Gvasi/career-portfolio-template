@@ -10,7 +10,9 @@ test('fictional content stays out of the search index even without demo mode', (
   try {
     delete process.env.NEXT_PUBLIC_DEMO_MODE
     site.exampleContent = true
-    assert.equal(robots().rules.disallow, '/')
+    assert.equal(robots().rules.disallow, '/api/')
+    assert.equal(robots().rules.allow, '/')
+    assert.equal(robots().sitemap, undefined)
     assert.deepEqual(sitemap(), [])
 
     site.exampleContent = false
@@ -18,7 +20,9 @@ test('fictional content stays out of the search index even without demo mode', (
     assert.ok(sitemap().length > 0)
 
     process.env.NEXT_PUBLIC_DEMO_MODE = 'true'
-    assert.equal(robots().rules.disallow, '/')
+    assert.equal(robots().rules.disallow, '/api/')
+    assert.equal(robots().rules.allow, '/')
+    assert.equal(robots().sitemap, undefined)
     assert.deepEqual(sitemap(), [])
   } finally {
     site.exampleContent = exampleContent

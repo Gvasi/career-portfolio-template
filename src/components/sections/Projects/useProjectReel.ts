@@ -15,13 +15,13 @@ export function useProjectReel({ items, reduced, mobile, measureRef }: {
 }) {
   const [cursor, setCursor] = useState(0)
   const [settled, setSettled] = useState(0)
-  const [rowHeight, setRowHeight] = useState(172)
+  const [rowHeight, setRowHeight] = useState(88)
   const progress = useMotionValue(0)
   const moving = cursor !== settled
   useEffect(() => {
     const control = animate(progress, cursor, {
-      duration: reduced ? 0 : mobile ? .32 : .72 + Math.min(4, Math.abs(cursor - progress.get())) * .08,
-      ease: [.2, .7, .2, 1],
+      duration: reduced ? 0 : mobile ? .25 : .42 + Math.min(4, Math.abs(cursor - progress.get())) * .05,
+      ease: [.23, 1, .32, 1],
       onComplete: () => setSettled(cursor),
     })
     return () => control.stop()
@@ -44,6 +44,8 @@ export function useProjectReel({ items, reduced, mobile, measureRef }: {
   }
   const firstOrdinal = Math.max(Math.min(cursor, settled), cursor - MAX_TRAVEL_SPAN) - RENDERED_ROWS_BEYOND_TRAVEL
   const lastOrdinal = Math.min(Math.max(cursor, settled), cursor + MAX_TRAVEL_SPAN) + RENDERED_ROWS_BEYOND_TRAVEL
-  const ordinals = items.length ? Array.from({ length: lastOrdinal - firstOrdinal + 1 }, (_, index) => firstOrdinal + index) : []
+  const ordinals = items.length < 2
+    ? items.map(() => cursor)
+    : Array.from({ length: lastOrdinal - firstOrdinal + 1 }, (_, index) => firstOrdinal + index)
   return { cursor, setCursor, settled, moving, progress, rowHeight, nudge, ordinals }
 }

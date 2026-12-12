@@ -1,16 +1,12 @@
-'use client'
-
-import { Zap } from 'lucide-react'
 import MindsetExperiments from './MindsetExperiments'
+import { NOTES } from '@/content/home'
+import './experiments.css'
 
 export default function WhatMovesMe() {
-  return <section id="what-moves-me" className="section-shell bg-white">
-    <div className="mx-auto w-full max-w-[var(--page-max)]">
-      <div className="mb-7 text-center md:mb-9">
-        <div className="section-eyebrow"><Zap size={16} aria-hidden="true" /><span>Mindset</span></div>
-        <h2 className="section-title text-transparent bg-clip-text bg-gradient-to-r from-[#072d5f] via-[#0b3b72] to-[#118578]">How I Think</h2>
-      </div>
+  return (
+    <section id="what-moves-me" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">{NOTES.title}</h2>
       <MindsetExperiments />
-    </div>
-  </section>
+    </section>
+  )
 }

@@ -165,36 +165,19 @@ export const credentials: Credential[] = [
 ]
 
 export interface AboutIntroContent {
-  eyebrow: string
   headlineStatic: string
-  headlineKeywords: string[]
+  emphasis: string
   dek: string
-  trustPills: { icon: 'pin' | 'globe'; label: string }[]
-  jumpLinks: { label: string; href: string }[]
-  profileFacts: { label: string; value: string }[]
+  direction: string
   portraitSrc: string
   portraitAlt: string
 }
 
 export const aboutIntro: AboutIntroContent = {
-  eyebrow: 'About Alex',
-  headlineStatic: 'People bring me questions. I help find the answer that moves things.',
-  headlineKeywords: ['clarity', 'growth', 'momentum'],
-  dek: 'I’m Alex, a Product Analyst at Northwind Studio in Lisbon. My background in operations brought me close to the customers, the exceptions and the decisions behind the work. Today I bring that perspective to product data, automation and useful first versions.',
-  trustPills: [
-    { icon: 'pin', label: 'Lisbon, Portugal' },
-    { icon: 'globe', label: 'Working remotely' },
-  ],
-  jumpLinks: [
-    { label: 'Career proof', href: '#career-journey' },
-    { label: 'Credentials', href: '#credentials' },
-  ],
-  profileFacts: [
-    { label: 'Position', value: 'Product Analyst' },
-    { label: 'Focus', value: 'Product data, automation' },
-    { label: 'Base', value: 'Lisbon, Portugal' },
-    { label: 'Since', value: '2019' },
-  ],
+  headlineStatic: "I find out where",
+  emphasis: "users get stuck",
+  dek: "I’m a product analyst in Lisbon. In support, I kept answering the same onboarding question. I wanted to know where people got stuck.",
+  direction: "Now I work with product teams to turn the questions in our inbox into changes we can test. I’m particularly interested in making the first week easier for new customers.",
   portraitSrc: '/images/profile/about-portrait.webp',
   portraitAlt: 'Alex Example, illustrated portrait',
 }

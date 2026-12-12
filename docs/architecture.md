@@ -14,13 +14,13 @@ How the site is put together, what owns which state, and the invariants a change
 
 | feature | renders in | state owner | notes |
 |---|---|---|---|
-| Hero (`sections/Hero`) | `Hero.tsx` | `Hero` owns the story index; `HeroTerminal` owns playback (`arrived`, reader pause), `TypedStory` owns typing | stories and outcomes are paired in `src/content/home.ts` |
-| Projects (`sections/Projects`) | `Projects.tsx` | `Projects` owns selection, autoplay gating and the dialog; `useProjectReel` owns cursor, progress and animation; the shared `useCollectionGesture` (with `wheel: true`) turns wheel packets into steps | records in `src/content/projects.ts`, types in `projectTypes.ts` |
-| How I Work (`sections/HowIWork`) | `HowIWork.tsx` | one component owns measurement, selection timing, hover/focus and touch | content in `src/content/home.ts` |
+| Hero (`sections/Hero`) | `Hero.tsx` | `HeroTerminal` owns the story index, timed rotation and reader pause. `TypedStory` renders the lines. | The introduction stays readable while the terminal cycles through `src/content/home.ts`. |
+| Projects (`sections/Projects`) | `Projects.tsx`, `app/projects/[slug]/page.tsx` | `Projects` owns the current project and dialog. `useProjectReel` and `useCollectionGesture` manage scrolling and swipes. | `src/content/projects.ts` supplies the summaries, case studies and metadata. The on-page preview and full story share the same interactive artwork. |
+| Business simulations (`sections/HowIWork`) | `HowIWork.tsx` | The selected case owns a three-step simulation. Buttons select a step or replay the case. | `src/content/home.ts` provides the visible and accessible text. `simulationModels.ts` and `TriageScene.tsx` contain the fictional data. |
 | Toolkit (`sections/TechStack`) | `TechStack.tsx` | marquee pause, explorer dialog | catalogue and notes in `src/content/toolkit.tsx`, mark renderers in `TechIcons.tsx`, feature styles in `tech-stack.css` |
-| Closing invitation (`sections/Cta`) | `Cta.tsx` | `useClosingReel` owns phases and timers; `useSecondaryWidth` measures the longest phrase | content in `src/content/home.ts`, scoped styles in `Cta.module.css` |
+| Closing invitation (`sections/Cta`) | `Cta.tsx` | Server-rendered links open booking or a contact topic. | Edit `invitation` in `src/content/home.ts` and keep topic IDs aligned with the contact page. |
 | Contact (`src/app/contact`) | `ContactClient.tsx` | one `useContactForm` invocation (mode, topic, slot, both submissions, one in-flight guard) with `useBookingAvailability` and `useEmailSubmission` beneath it; the page also owns the bot-check handle and focus moves | `BookingPanel` and `MessageForm` render from explicit values and callbacks |
-| About (`sections/about`) | `AboutExperience`, `CredentialsVault` (desktop) / `MobileCredentials` (phone), `ConnectedSignoff` | each carousel owns its cursor and animation | records in `src/content/career.ts` |
+| About (`sections/about`) | `AboutExperience`, `WhatMovesMe`, `CredentialsVault` / `MobileCredentials`, `ConnectedSignoff` | Each carousel owns its cursor. `LocalTime` updates once per minute while visible. | `src/content/career.ts` and `src/content/home.ts` supply the biography and interactive notes. |
 
 ## Motion invariants
 
@@ -31,8 +31,9 @@ How the site is put together, what owns which state, and the invariants a change
   do not reset scroll in pathname effects.
 
 - Every animation respects `prefers-reduced-motion`: `useMotionActivity` reports `reduced`, and reduced rendering shows the same content without cycling.
-- The hero and project reel rotate only while eligible: page visible, element intersecting, not paused by the reader. The hero terminal rotates every 4 000 ms of eligible dwell after a 450 ms entrance; hovering never pauses it; keyboard focus latches a pause that only the title-bar control clears. Projects autoplay every 6 500 ms while nothing is hovered, focused, selected, open or moving.
-- The closing invitation runs while at least 18% is in view and the page is visible. It restarts from the first phrase on re-entry; reduced motion, including preference changes during a visit, shows the first pair without timers. Its secondary phrases start 3 000 ms apart, with 600 ms exits and 700 ms entrances. Between phrase sets the primary exits for 600 ms, rests for 400 ms, enters for 1 000 ms, then waits 450 ms.
+- The terminal waits 450 ms before typing and gives each story 4 seconds. It pauses on keyboard focus. The desktop project reel advances every 12 seconds while visible and idle. Hover, focus or interaction pauses it. Phones use named project selectors and swipes.
+- Simulations play once when at least 55% of the figure is visible. The final state stays on screen. Reduced motion starts there and keeps the manual controls. Changes to the sample inputs must also update the descriptions and the unit tests.
+- Short sounds follow intentional selections only. The footer toggle stores an opt-out for the current tab. Hovering, scrolling and automatic playback are silent.
 - Timers, animation frames, observers and listeners are cleaned up on unmount; a remount starts fresh.
 - Stable keys and `layoutId`s (story file names, project ids, credential ids) keep transitions continuous.
 
@@ -46,6 +47,8 @@ The reel follows the wheel continuously. `useCollectionGesture` (option `wheel: 
 - Synthetic tests prove the rules, not devices. `tests/manual/wheel-trace-capture.mjs` records a real mouse or trackpad for the owner's check.
 
 ## Booking invariants
+
+- The initial calendar has no server-local dates. `BookingPanel` fills in the visitor’s month after hydration. The availability endpoint and booking request use the visitor’s timezone. The portfolio preview uses local example data and never calls those endpoints.
 
 - Availability is loaded independently of the selected contact mode. An unconfigured response must reveal direct email even when an intent link opens the message form or the visitor changes modes while loading.
 - Real and demo availability share calendar-date validation in `src/lib/contact/dateRange.ts`. Validate the range before provider queries or slot allocation; demo limits are fixed at 62 days per request and 180 days ahead.

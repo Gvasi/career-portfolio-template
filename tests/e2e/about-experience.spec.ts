@@ -31,7 +31,7 @@ test('career content references local, optimised image assets only', async () =>
   }
 })
 
-test('about hero headline wraps to at most three rows and the portrait column stays bounded', async ({ page }) => {
+test('about hero headline wraps to two rows and the portrait column stays bounded', async ({ page }) => {
   for (const viewport of [{ width: 1080, height: 720 }, { width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport)
     await page.goto('/about')
@@ -44,7 +44,7 @@ test('about hero headline wraps to at most three rows and the portrait column st
       const lines = Math.round(heading.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(heading).lineHeight))
       return { lines, portraitWidth: portrait.getBoundingClientRect().width, overflow: document.documentElement.scrollWidth - window.innerWidth }
     })
-    expect(metrics.lines, `${viewport.width}px`).toBeLessThanOrEqual(3)
+    expect(metrics.lines, `${viewport.width}px`).toBe(2)
     expect(metrics.portraitWidth, `${viewport.width}px`).toBeLessThanOrEqual(360)
     expect(metrics.overflow).toBeLessThanOrEqual(0)
   }

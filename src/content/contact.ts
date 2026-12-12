@@ -1,27 +1,27 @@
 // Contact page content: the three topics, the progressive notes beside the
 // form, the confirmation lines and the `?intent=` values that preselect a
-// topic (the closing phrases and project links use them). Words only; the
+// topic (the closing links and project links use them). Words only; the
 // flow lives in src/app/contact.
 export const CONTACT_TOPICS = [
   { id: 'General', label: 'Hello', description: 'Networking & conversation' },
   { id: 'Hiring', label: 'Work', description: 'Roles & opportunities' },
-  { id: 'VC / Startup', label: 'Ideas', description: 'Projects & collaborations' },
+  { id: 'VC / Startup', label: 'Project', description: 'Business problems & product ideas' },
 ] as const
 
 export const CONVERSATION_NOTES: Record<string, readonly [string, string][]> = {
   Hiring: [
-    ['A role worth\ntalking about.', 'Good work starts with a conversation.'],
+    ['A role worth\ntalking about.', 'What would you like me to own?'],
     ['The role.\nThe real context.', 'Tell me about the team and the challenge.'],
     ['A new connection.\nA useful next step.', ''],
   ],
   'VC / Startup': [
-    ['“What if we\ntried this?”', 'No pitch deck required.'],
-    ['One idea.\nA starting point.', 'What problem would you like to explore?'],
-    ['From an idea\nto a conversation.', ''],
+    ['What takes\ntoo long?', 'Tell me how it works today.'],
+    ['Where do\nyou get stuck?', 'A single example is enough.'],
+    ['Let’s take\na closer look.', ''],
   ],
   General: [
-    ['One small\nhello.', 'A good conversation can start anywhere.'],
-    ['No perfect opener.\nJust be yourself.', 'Say what brought you here.'],
+    ['What are you\nworking on?', 'I’d love to hear what you’re trying to improve.'],
+    ['Give me a little\ncontext.', 'A sentence or two is plenty.'],
     ['Good to\nconnect.', ''],
   ],
 }
@@ -33,9 +33,9 @@ export const CONVERSATION_CONFIRMATION = {
 
 // Compact companions to the same three stages, sized for the existing phone header.
 export const MOBILE_CONVERSATION_NOTES: Record<string, readonly [string, string, string]> = {
-  General: ['One small hello.', 'No perfect opener needed.', 'Good to connect.'],
+  General: ['What are you working on?', 'Give me a little context.', 'Good to connect.'],
   Hiring: ['A role worth talking about.', 'The role. The real context.', 'A useful next step.'],
-  'VC / Startup': ['“What if we tried this?”', 'One idea. A starting point.', 'From idea to conversation.'],
+  'VC / Startup': ['What takes too long?', 'Where do you get stuck?', 'Let’s take a closer look.'],
 }
 
 // Contact page `?intent=` values and the topic each preselects.

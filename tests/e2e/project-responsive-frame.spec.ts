@@ -77,7 +77,7 @@ test('compact layout follows dialog height while the viewport stays tall', async
   await article.getByRole('button', { name: /^Reveal why:/ }).click()
   const panel = dialog.getByRole('tabpanel')
   expect(await panel.evaluate(e => e.scrollHeight - e.clientHeight)).toBeGreaterThan(0)
-  const reveal = article.getByRole('button', { name: /^Close reasoning:/ })
+  const reveal = article.getByRole('button', { name: /^Back to the choice:/ })
   await reveal.focus()
   await expect(reveal).toBeInViewport()
   await page.keyboard.press('Escape')

@@ -1,0 +1,69 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 82% 18%, #114554 0%, transparent 78%), var(--surface-ink);
+  font: 500 23px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.015em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scene * {
+  transition: none;
+}
+
+.title {
+  fill: #fff9e9;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.ink {
+  fill: #10344a;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+/* Motion is opt-in. The drawing itself is always the complete last frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-active="true"] .plot {
+    animation: trace 800ms var(--v2-ease) backwards;
+  }
+
+  .scene[data-active="true"] .note {
+    transform-box: view-box;
+    animation: pin 500ms var(--v2-ease) 200ms backwards;
+  }
+
+  .scene[data-active="true"] .point {
+    animation: mark 250ms var(--v2-ease) 150ms backwards;
+  }
+
+  .scene[data-active="true"] .arrival,
+  .scene[data-active="true"] .badge {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: settle 500ms var(--v2-ease) backwards;
+  }
+}
+
+@keyframes trace {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes pin {
+  from { opacity: 0; transform: rotate(-3deg) scale(.94); }
+}
+
+@keyframes mark {
+  from { opacity: 0; }
+}
+
+@keyframes settle {
+  from { opacity: .2; transform: translateY(10px) scale(.93); }
+}

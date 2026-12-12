@@ -1,12 +1,13 @@
 export type ProjectStatus = 'live' | 'in-progress' | 'concept'
 
-/** A real destination shown on the card. The visible label is derived from the type. */
+/** A real destination, with an optional label for demos that open a different site. */
 export interface ProjectLink {
   url: string
   type: 'demo' | 'github'
+  label?: string
 }
 
-/** How the reel draws a project: the site itself on the laptop composition, or a full-bleed illustration. */
+/** A site preview includes desktop, mobile and a simulated booking. Other projects can use a cover or a custom illustration. */
 export type ProjectArtwork =
   | { kind: 'site-preview'; screenshot: string }
   | { kind: 'illustration'; src: string }
@@ -14,7 +15,7 @@ export type ProjectArtwork =
 export interface ProjectCardData {
   id: string
   title: string
-  /** Short name under the phone reel thumbnails; defaults to the title. */
+  /** Short name in the mobile project selector; defaults to the title. */
   shortName?: string
   status: ProjectStatus
   statusLabel: string
@@ -38,6 +39,7 @@ export type PartIcon =
 export interface ProjectStory {
   intro: string
   summary: string
+  contribution: string
   map: {
     label: string
     kind: 'journey' | 'workflow' | 'questions'

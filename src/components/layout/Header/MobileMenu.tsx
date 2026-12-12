@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Link from '../IntentLink'
+import BrandMark from '../../ui/BrandMark'
+import { NAV_LINKS } from './navigation'
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import HamburgerIcon from '../../ui/HamburgerIcon'
@@ -28,9 +30,9 @@ export default function MobileMenu({ isOpen, onClose, pathname }: MobileMenuProp
         dialog.querySelector<HTMLElement>('[data-menu-panel]')?.scrollTo(0, 0)
         dialog.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
       }
-      void controls.start({ '--menu-presence': 1, transition: { duration: reduceMotion ? 0 : .46, ease: [.4, 0, .2, 1] } })
+      void controls.start({ '--menu-presence': 1, transition: { duration: reduceMotion ? 0 : .3, ease: [.4, 0, .2, 1] } })
     } else if (dialog.open) {
-      void controls.start({ '--menu-presence': 0, transition: { duration: reduceMotion ? 0 : .34, ease: [.4, 0, .2, 1] } }).then(() => {
+      void controls.start({ '--menu-presence': 0, transition: { duration: reduceMotion ? 0 : .2, ease: [.4, 0, .2, 1] } }).then(() => {
         if (cancelled) return
         dialog.close()
         if (savedOverflow.current !== null) document.body.style.overflow = savedOverflow.current
@@ -66,15 +68,15 @@ export default function MobileMenu({ isOpen, onClose, pathname }: MobileMenuProp
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
     <div className={styles.menuPanel} data-menu-panel>
     <div className={styles.menuMasthead}>
-      <Link href="/" className={styles.wordmark} onClick={onClose}>{site.name}</Link>
+      <Link href="/" className={styles.wordmark} onClick={onClose}><BrandMark />{site.name}</Link>
       <HamburgerIcon isOpen={isOpen} onClick={onClose} controls="mobile-navigation" />
     </div>
     <div className={styles.menuBody}>
       <nav aria-label="Main navigation" className={styles.menuNav}>
-        {[['/', 'Home'], ['/about', 'About']].map(([href, label], index) => <motion.div key={href}
+        {NAV_LINKS.map(([href, label], index) => <motion.div key={href}
           initial={false} animate={{ opacity: isOpen ? 1 : .5, y: isOpen ? 0 : -7 }}
-          transition={{ duration: reduceMotion ? 0 : .35, delay: isOpen && !reduceMotion ? .04 + index * .05 : 0, ease: [.22, 1, .36, 1] }}>
-          <Link href={href} aria-current={pathname === href ? 'page' : undefined} onClick={onClose} className={styles.menuNavLink}>
+          transition={{ duration: reduceMotion ? 0 : .2, delay: isOpen && !reduceMotion ? .04 + index * .05 : 0, ease: [.22, 1, .36, 1] }}>
+          <Link href={href} aria-current={pathname === href ? (href === '/#projects' ? 'location' : 'page') : undefined} onClick={onClose} className={styles.menuNavLink}>
             <span>{label}</span><span className={styles.menuNavEnd} aria-hidden="true"><i /><ArrowUpRight size={23} strokeWidth={1.5} /></span>
           </Link>
         </motion.div>)}

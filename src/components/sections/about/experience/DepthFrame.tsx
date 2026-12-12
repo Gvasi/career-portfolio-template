@@ -3,11 +3,10 @@
 import { useRef, type ReactNode, type PointerEvent } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 
-export default function DepthFrame({ children, className = '', reduced = false, portrait = false, active = false }: {
+export default function DepthFrame({ children, className = '', reduced = false, active = false }: {
   children: ReactNode
   className?: string
   reduced?: boolean
-  portrait?: boolean
   active?: boolean
 }) {
   const bounds = useRef<DOMRect | null>(null)
@@ -20,10 +19,10 @@ export default function DepthFrame({ children, className = '', reduced = false, 
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (reduced || event.pointerType !== 'mouse' || !bounds.current) return
     const rect = bounds.current
-    x.set(((event.clientX - rect.left) / rect.width - .5) * (portrait ? 6 : 3))
-    y.set(-((event.clientY - rect.top) / rect.height - .5) * (portrait ? 4 : 2))
+    x.set(((event.clientX - rect.left) / rect.width - .5) * 3)
+    y.set(-((event.clientY - rect.top) / rect.height - .5) * 2)
   }
-  return <div className={`ae-depth-stage ${portrait ? 'ae-is-portrait' : ''} ${className}`} data-active={active}
+  return <div className={`ae-depth-stage ${className}`} data-active={active}
     onPointerEnter={event => { if (!reduced && event.pointerType === 'mouse') bounds.current = event.currentTarget.getBoundingClientRect() }}
     onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
     <motion.div className="ae-depth-object" style={{ rotateX: reduced ? 0 : rotateX, rotateY: reduced ? 0 : rotateY, transformPerspective: 1100 }}>
@@ -31,7 +30,6 @@ export default function DepthFrame({ children, className = '', reduced = false, 
       <div className="ae-photo-frame">
         {children}
         <motion.div aria-hidden="true" className="ae-frame-light" style={{ backgroundPositionX: lightX }} />
-        {portrait && <><i className="ae-frame-corner ae-top-corner" aria-hidden="true" /><i className="ae-frame-corner ae-bottom-corner" aria-hidden="true" /></>}
       </div>
     </motion.div>
   </div>

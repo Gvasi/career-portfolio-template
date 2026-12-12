@@ -2,9 +2,6 @@ import { expect, test } from '@playwright/test'
 import { site } from '../../src/config/site'
 import { hero as hero_copy } from '../../src/content/home'
 
-// The current hero (sections/Hero): greeting with the accented name, the value
-// line with its rotating outcome, portrait, code-story terminal and the two
-// actions. Outcome rotation and terminal fit are covered by hero-terminal.spec.ts.
 const PHONE_WIDTHS = [320, 360, 375, 430]
 
 test('homepage hero exposes a single H1 with the accented name and the value line', async ({ page }) => {
@@ -45,94 +42,47 @@ test('homepage hero keeps the value line readable on narrow phones', async ({ pa
   }
 })
 
-test('homepage CTA shows the first navy phrase before scroll activation', async ({ page }) => {
-  await page.goto('/')
-
-  const cta = page.locator('#contact')
-
-  await expect(cta).toHaveAttribute('data-cta-active', 'false')
-  await expect(cta.locator('.primary-container')).toContainText('Idea worth trying?')
-
-  const primaryColor = await cta.locator('.primary-word.idle').evaluate((node) =>
-    window.getComputedStyle(node).color
-  )
-
-  expect(primaryColor).toBe('rgb(6, 37, 74)')
+test('the mobile introduction shares a row with the portrait and puts actions before the terminal', async ({ page }) => {
+  for (const width of PHONE_WIDTHS) {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    const hero = page.locator('#home')
+    const rect = async (selector: string) => (await hero.locator(selector).boundingBox())!
+    const heading = await rect('h1'), portrait = await rect('.sg-portrait')
+    const line = await rect('.sg-hero-value'), actions = await rect('.sg-hero-actions')
+    const terminal = await rect('.sg-terminal-slot')
+    expect(heading.y + heading.height).toBeLessThanOrEqual(portrait.y)
+    expect(line.x + line.width).toBeLessThanOrEqual(portrait.x)
+    expect(line.y).toBeLessThan(portrait.y + portrait.height)
+    expect(portrait.y + portrait.height).toBeLessThan(actions.y)
+    expect(actions.y + actions.height).toBeLessThan(terminal.y)
+    await expect(hero.locator('.sg-primary-link')).toHaveAttribute('href', '#projects')
+    await expect(hero.locator('.sg-cv-link')).toHaveAttribute('href', /\.pdf$/i)
+  }
 })
 
-test('homepage CTA button is visible immediately and compact on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/')
-
-  const cta = page.locator('#contact')
-  const button = cta.locator('#ctaButton')
-
-  await expect(cta).toHaveAttribute('data-cta-active', 'false')
-  await expect(button).toBeVisible()
-
-  const styles = await button.evaluate((node) => {
-    const rect = node.getBoundingClientRect()
-    const computed = window.getComputedStyle(node)
-
-    return {
-      animationName: computed.animationName,
-      opacity: computed.opacity,
-      transform: computed.transform,
-      width: rect.width,
-      height: rect.height,
+for (const [width, height] of [[320, 568], [375, 812], [390, 844]]) {
+  test(`first visit keeps primary actions accessible above cookie controls at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    const panel = page.locator('[data-analytics-panel]')
+    await expect(panel).toBeVisible()
+    for (const action of await page.locator('#home .sg-hero-actions a').all()) {
+      const firstView = (await action.boundingBox())!
+      expect(firstView.y + firstView.height).toBeLessThanOrEqual((await panel.boundingBox())!.y + 1)
+      await action.scrollIntoViewIfNeeded()
+      await action.focus()
+      await action.click({ trial: true })
+      const box = (await action.boundingBox())!
+      const consent = (await panel.boundingBox())!
+      expect(box.y + box.height).toBeLessThanOrEqual(consent.y + 1)
+      expect(box.y).toBeGreaterThanOrEqual((await page.locator('header').first().boundingBox())!.height)
     }
+    await expect(panel).toBeVisible()
   })
-
-  expect(styles.opacity).toBe('1')
-  expect(styles.transform).toBe('none')
-  expect(styles.animationName).toBe('none')
-  expect(styles.width).toBeLessThanOrEqual(240)
-  expect(styles.height).toBeGreaterThanOrEqual(44)
-})
-
-test('homepage CTA starts the phrase animation when scrolled into view', async ({ page }) => {
-  await page.goto('/')
-
-  const cta = page.locator('#contact')
-  await cta.scrollIntoViewIfNeeded()
-
-  await expect(cta).toHaveAttribute('data-cta-active', 'true')
-  await expect(cta.locator('.secondary-container')).toContainText("Let's build the first version.")
-})
-
-test('homepage hero stacks greeting, portrait beside the value copy, terminal, then actions on phones', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/')
-
-  const metrics = await page.evaluate(() => {
-    const rect = (selector: string) => {
-      const element = document.querySelector(selector)
-      if (!element) throw new Error(`${selector} missing`)
-      return element.getBoundingClientRect()
-    }
-    const heading = rect('#home h1')
-    const portrait = rect('#home .sg-portrait')
-    const meta = rect('#home .sg-hero-meta')
-    const terminal = rect('#home .sg-terminal-slot')
-    const actions = rect('#home .sg-actions-slot')
-    return {
-      headingBottom: heading.bottom,
-      portraitTop: portrait.top, portraitBottom: portrait.bottom, portraitHeight: portrait.height, portraitLeft: portrait.left,
-      metaTop: meta.top, metaBottom: meta.bottom, metaRight: meta.right,
-      terminalTop: terminal.top, terminalBottom: terminal.bottom,
-      actionsTop: actions.top,
-    }
-  })
-
-  expect(metrics.headingBottom).toBeLessThan(metrics.portraitTop)
-  // The value copy and meta share the row with the portrait, to its left.
-  expect(metrics.metaTop).toBeGreaterThanOrEqual(metrics.portraitTop)
-  expect(metrics.metaBottom).toBeLessThanOrEqual(metrics.portraitBottom)
-  expect(metrics.metaRight).toBeLessThanOrEqual(metrics.portraitLeft)
-  expect(metrics.portraitBottom).toBeLessThan(metrics.terminalTop)
-  expect(metrics.terminalBottom).toBeLessThan(metrics.actionsTop)
-  expect(metrics.portraitHeight).toBeLessThanOrEqual(185)
-})
+}
 
 test('homepage hero has no horizontal overflow on mobile widths', async ({ page }) => {
   for (const width of PHONE_WIDTHS) {

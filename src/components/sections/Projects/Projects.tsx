@@ -1,11 +1,13 @@
 'use client'
 
+import { playSound } from '@/lib/sound'
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Sparkles, ChevronDown } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Pause, Play } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import ProjectArtwork from './ProjectArtwork'
-import ProjectReelEntry from './ProjectReelEntry'
+import Link from '@/components/layout/IntentLink'
+import ProjectReelEntry, { previewName } from './ProjectReelEntry'
 import { useProjectReel } from './useProjectReel'
 import { BuildInvitation, ProjectDestinations } from './ProjectActions'
 import { projects as PROJECTS } from '@/content/projects'
@@ -20,7 +22,7 @@ const ProjectViewer = dynamic(() => import('./ProjectViewer'), {
   loading: () => <div className="p-8" role="status"><h2 id="project-dialog-title" className="text-xl font-semibold">Opening project…</h2></div>,
 })
 
-const AUTOPLAY_INTERVAL_MS = 6_500
+const AUTOPLAY_INTERVAL_MS = 12_000
 const wrap = (index: number, count: number) => ((index % count) + count) % count
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -31,7 +33,9 @@ const pad = (value: number) => String(value).padStart(2, '0')
  */
 export default function Projects({ items = PROJECTS }: { items?: ProjectCardData[] }) {
   const [selected, setSelected] = useState<string | null>(null)
+  // Choosing a project holds it for this visit. Explicitly pausing lasts across visits.
   const [paused, setPaused] = useState(false)
+  const [autoplayEnabled, setAutoplayEnabled] = useState(true)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [indexOpen, setIndexOpen] = useState(false)
@@ -47,8 +51,9 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
   const { cursor, setCursor, moving, progress, rowHeight, nudge: nudgeReel, ordinals } = useProjectReel({ items, reduced, mobile, measureRef })
   const previewIndex = items.length ? wrap(cursor, items.length) : 0
   const preview = items[previewIndex]
-  const hasDestinations = preview?.links.some(link => link.type === 'demo' || link.type === 'github') ?? false
-  const rotating = !mobile && active && !paused && !hovered && !focused && !selected && !indexOpen && !moving && items.length > 1
+  const canRotate = !mobile && !reduced && items.length > 1
+  const rotationPaused = paused || !autoplayEnabled
+  const rotating = canRotate && active && !rotationPaused && !hovered && !focused && !selected && !indexOpen && !moving
 
   useEffect(() => {
     if (!rotating) return
@@ -81,6 +86,7 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
   const choose = (next: number) => {
     if (moving && !mobile) return
     setPaused(true)
+    if (next !== cursor) playSound('select')
     setCursor(next)
   }
   const nudge = (direction: number) => {
@@ -90,15 +96,16 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
   useCollectionGesture(reelRef, nudge, { wheel: true, drag: mobile, onStart: () => setPaused(true), disabled: items.length < 2 })
   useCollectionGesture(stageRef, direction => choose(cursor + direction), { drag: mobile, onStart: () => setPaused(true), disabled: !mobile || items.length < 2 })
 
-  const chooseIndex = (index: number) => {
+  const chooseIndex = (index: number, fromMenu = true) => {
     let distance = index - previewIndex
     if (distance > items.length / 2) distance -= items.length
     if (distance < -items.length / 2) distance += items.length
     choose(cursor + distance)
     setIndexOpen(false)
-    indexButton.current?.focus()
+    if (fromMenu) indexButton.current?.focus()
   }
   const onReelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (items.length < 2) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nudge(1)
     else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nudge(-1)
     else return
@@ -113,98 +120,32 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
 
   const projectIndex = items.findIndex(project => project.id === selected)
   const project = items[projectIndex]
-  const navigate = (direction: number) => { setSelected(items[wrap(projectIndex + direction, items.length)].id) }
+  const navigate = (direction: number) => {
+    playSound('select')
+    setCursor(value => value + direction)
+    setSelected(items[wrap(projectIndex + direction, items.length)].id)
+  }
   const openProject = () => {
+    playSound('open')
     setPaused(true)
     setSelected(preview.id)
     void trackEvent('project_opened', { project_id: preview.id, cta_source: 'project_section' })
   }
 
+  if (!preview) return null
+
   return (
-    <section ref={sectionRef} id="projects" className={'section-shell bg-white ' + styles.showcase} aria-labelledby="projects-heading">
-      <div className={styles.sectionHeading}>
-        <div className="section-eyebrow"><Sparkles size={16} aria-hidden="true"/><span>Recent work</span></div>
-        <h2 id="projects-heading" className="section-title text-transparent bg-clip-text bg-gradient-to-r from-[#072d5f] via-[#0b3b72] to-[var(--c-teal-ink)]">What I’m Building</h2>
-      </div>
+    <section ref={sectionRef} id="projects" className={styles.showcase} aria-labelledby="projects-heading">
+      <h2 id="projects-heading" className={styles.sectionHeading}>Selected projects</h2>
       <div ref={activityRef} className={styles.catalogue}>
-        {preview && (
-          <div
-            ref={stageRef}
-            className={styles.stage}
-            data-project-stage
-            data-active={preview.id}
-            data-cover={preview.id}
-            onPointerEnter={pauseOnMouse}
-            onPointerLeave={resumeOnLeave}
-            onFocusCapture={pauseOnFocus}
-            onBlurCapture={resumeOnBlur}
-          >
-            <div className={styles.stageHeader}>
-              <span className={styles.stageEdition} aria-hidden="true">{pad(previewIndex + 1)}<span>/ {pad(items.length)}</span></span>
-              <span className={styles.editionLine} aria-hidden="true"/>
-            </div>
-            <div className={styles.featureBody}>
-              <div className={styles.featureCopy}>
-                <div className={styles.featureText}>
-                  {items.map(item => (
-                    <motion.div
-                      key={item.id}
-                      data-project-copy
-                      data-active={item.id === preview.id}
-                      aria-hidden={item.id !== preview.id}
-                      inert={item.id !== preview.id}
-                      initial={false}
-                      animate={{ opacity: item.id === preview.id ? 1 : 0, y: item.id === preview.id || reduced ? 0 : 10 }}
-                      transition={{ duration: reduced ? 0 : .4, delay: item.id === preview.id && !reduced ? .08 : 0, ease: [.22, 1, .36, 1] }}
-                    >
-                      <span className={styles.featureStatus + ' ' + styles.status} data-status={item.status}><i aria-hidden="true"/>{item.statusLabel}</span>
-                      <h3 className={styles.stageTitle}>{item.title}</h3>
-                      <p className={styles.stageSummary}>{item.story.summary}</p>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-              <div className={styles.stageArt} aria-hidden="true">
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={preview.id}
-                    className={styles.art}
-                    data-cover={preview.id}
-                    initial={{ opacity: 0, x: reduced ? 0 : 18, rotate: reduced ? 0 : 2 }}
-                    animate={{ opacity: 1, x: 0, rotate: 0 }}
-                    exit={{ opacity: 0, x: reduced ? 0 : -12 }}
-                    transition={{ duration: reduced ? 0 : .45, ease: [.22, 1, .36, 1] }}
-                  >
-                    <ProjectArtwork project={preview}/>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-            <div className={styles.featureActions} data-has-destinations={hasDestinations}>
-              <BuildInvitation reduced={reduced} standalone={!hasDestinations} onOpen={openProject}/>
-              <div className={styles.destinationStack}>
-                {items.map(item => (
-                  <motion.div
-                    key={item.id}
-                    data-active={item.id === preview.id}
-                    aria-hidden={item.id !== preview.id}
-                    inert={item.id !== preview.id}
-                    initial={false}
-                    animate={{ opacity: item.id === preview.id ? 1 : 0, y: item.id === preview.id || reduced ? 0 : 5 }}
-                    transition={{ duration: reduced ? 0 : .3 }}
-                  >
-                    <ProjectDestinations links={item.links} title={item.title} onInteract={() => setPaused(true)}/>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
         <div className={styles.index} onPointerEnter={pauseOnMouse} onPointerLeave={resumeOnLeave} onFocusCapture={pauseOnFocus} onBlurCapture={resumeOnBlur}>
           <div className={styles.indexHeading}>
             <div
               ref={menuRef}
               className={styles.indexMenu}
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setIndexOpen(false)
+              }}
               onKeyDown={event => {
                 if (event.key !== 'Escape' || !indexOpen) return
                 event.stopPropagation()
@@ -217,31 +158,45 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
                 type="button"
                 className={styles.indexToggle}
                 aria-expanded={indexOpen}
-                aria-controls="project-index"
+                aria-controls={indexOpen ? 'project-index' : undefined}
                 onClick={() => setIndexOpen(!indexOpen)}
               >
                 All projects <span>{pad(items.length)}</span><ChevronDown size={15} aria-hidden="true"/>
               </button>
               {indexOpen && (
-                <div id="project-index" className={styles.allProjects} aria-label="All projects">
+                <div id="project-index" role="group" className={styles.allProjects} aria-label="All projects">
                   {items.map((item, index) => (
                     <button
                       key={item.id}
                       type="button"
                       data-project-card={item.id}
                       aria-label={'Choose from index: ' + item.title}
-                      aria-pressed={preview?.id === item.id}
+                      aria-pressed={preview.id === item.id}
                       disabled={moving}
                       onClick={() => chooseIndex(index)}
                     >
                       <span className={styles.choiceNumber}>{pad(index + 1)}</span>
                       <span>{item.title}</span>
-                      <span className={styles.choiceDot} data-status={item.status} aria-label={item.statusLabel}/>
+                      <span className={styles.status} data-status={item.status}>{item.statusLabel}</span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
+            {canRotate && (
+              <button
+                type="button"
+                className={styles.rotationToggle}
+                aria-label={rotationPaused ? 'Resume project rotation' : 'Pause project rotation'}
+                title={rotationPaused ? 'Resume project rotation' : 'Pause project rotation'}
+                onClick={() => {
+                  setAutoplayEnabled(rotationPaused)
+                  setPaused(false)
+                }}
+              >
+                {rotationPaused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}
+              </button>
+            )}
           </div>
           <div className={styles.reelHousing}>
             <div
@@ -262,11 +217,31 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
                 {items.map(item => (
                   <div key={item.id} className={styles.reelFace}>
                     <div className={styles.thumbnail}/>
-                    <div className={styles.copy}><h3 className={styles.title}>{item.title}</h3><span className={styles.status}>{item.statusLabel}</span></div>
+                    <div className={styles.copy}><span className={styles.title}>{item.title}</span><span className={styles.status}>{item.statusLabel}</span></div>
                   </div>
                 ))}
               </div>
-              {ordinals.map(ordinal => {
+              <div className={styles.mobileChoices}>
+                {items.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={'Select project: ' + item.title}
+                    aria-pressed={previewIndex === index}
+                    onClick={() => chooseIndex(index, false)}
+                  >
+                    {previewName(item)}
+                    {previewIndex === index && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId="mobile-project-indicator"
+                        transition={{ duration: reduced ? 0 : .24, ease: [.23, 1, .32, 1] }}
+                      />
+                    )}
+                  </button>
+                ))}
+              </div>
+              {!mobile && ordinals.map(ordinal => {
                 const item = items[wrap(ordinal, items.length)]
                 return (
                   <ProjectReelEntry
@@ -278,14 +253,63 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
                     progress={progress}
                     height={rowHeight}
                     reduced={reduced}
-                    mobile={mobile}
                     onSelect={() => choose(ordinal)}
                   />
                 )
               })}
             </div>
           </div>
-          <span className={styles.reelHint} aria-hidden="true">Scroll to explore</span>
+        </div>
+        <div
+          ref={stageRef}
+          className={styles.stage}
+          data-project-stage
+          data-active={preview.id}
+          data-cover={preview.id}
+          onPointerEnter={pauseOnMouse}
+          onPointerLeave={resumeOnLeave}
+          onFocusCapture={pauseOnFocus}
+          onBlurCapture={resumeOnBlur}
+        >
+          <div className={styles.featureCopy}>
+            <span className="sr-only" aria-live={rotating ? 'off' : 'polite'} aria-atomic="true">
+              {preview.title}, project {previewIndex + 1} of {items.length}
+            </span>
+            {/* Overlap the summaries so the controls stay still when the question changes. */}
+            <div className={styles.featureText}>
+              {items.map(item => (
+                <div
+                  key={item.id}
+                  data-project-copy
+                  data-active={item.id === preview.id}
+                  aria-hidden={item.id !== preview.id}
+                  inert={item.id !== preview.id}
+                >
+                  <div className={styles.identity}>
+                    <h3 className={styles.stageTitle}>
+                      <Link href={`/projects/${item.id}`}>{item.title}<ArrowUpRight size={19} aria-hidden="true"/></Link>
+                    </h3>
+                    <span className={styles.status} data-status={item.status}>{item.statusLabel}</span>
+                  </div>
+                  <p className={styles.question}>{item.story.intro}</p>
+                  <p className={styles.stageSummary}>{item.story.summary}</p>
+                </div>
+              ))}
+            </div>
+            <BuildInvitation onOpen={openProject} concept={preview.status === 'concept'}/>
+            <div className={styles.destinationStack}>
+              {items.map(item => (
+                <div key={item.id} aria-hidden={item.id !== preview.id} inert={item.id !== preview.id}>
+                  <ProjectDestinations links={item.links} title={item.title} onInteract={() => setPaused(true)}/>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={styles.stageArt}>
+            <div key={preview.id} className={styles.art} data-cover={preview.id}>
+              <ProjectArtwork project={preview} active={active} onInteract={() => setPaused(true)} />
+            </div>
+          </div>
         </div>
       </div>
       {project && (
@@ -293,7 +317,8 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
           <ProjectViewer key={project.id} project={project}/>
           <div className={styles.modalNavigation}>
             <button type="button" onClick={() => navigate(-1)} aria-label="Previous project"><ArrowLeft size={18}/><span>Previous</span></button>
-            <span className="font-mono text-xs">{pad(projectIndex + 1)} <span className="text-slate-500">/ {pad(items.length)}</span></span>
+            <Link href={`/projects/${project.id}`}>Full story</Link>
+            <Link href="/contact">Book a call</Link>
             <button type="button" onClick={() => navigate(1)} aria-label="Next project"><span>Next project</span><ArrowRight size={18}/></button>
           </div>
         </InteractiveDialog>

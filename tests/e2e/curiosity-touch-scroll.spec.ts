@@ -24,53 +24,75 @@ async function waitForScrollToSettle(page: Page) {
 
 async function centerLearn(page: Page) {
   // A synthetic swipe can leave compositor momentum after touchEnd. Finish
-  // that gesture before measuring whether a separate lens drag scrolls.
+  // that gesture before measuring whether a separate report drag scrolls.
   await waitForScrollToSettle(page)
-  await page.locator('.curiosity-lens').evaluate(e => e.scrollIntoView({ block: 'center' }))
+  const report = page.getByRole('button', { name: 'Explore the report' })
+  await report.evaluate(e => e.scrollIntoView({ block: 'center' }))
   await waitForScrollToSettle(page)
-  return page.locator('.curiosity-lens').evaluate(e => {
+  return report.evaluate(e => {
     const button = e.getBoundingClientRect()
-    const zone = e.querySelector('.curiosity-pointer-zone')!.getBoundingClientRect()
+    const zone = e.querySelector('.report-pointer-zone')!.getBoundingClientRect()
     return { left: button.left, right: button.right, zoneLeft: zone.left, zoneRight: zone.right, y: zone.y + zone.height / 2 }
   })
 }
 
 for (const width of [320, 375, 412]) {
-  test(`Learn card margins scroll while the illustration remains draggable at ${width}px`, async ({ browser }) => {
+  test(`vertical swipes scroll the page and horizontal drags explore the report at ${width}px`, async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' })
     const page = await context.newPage()
     try {
-      await page.goto('/')
+      await page.goto('/about')
       await page.evaluate(() => document.fonts.ready)
       await page.getByRole('button', { name: 'Decline', exact: true }).click()
-      const lens = page.getByRole('button', { name: 'Explore beneath the surface with the lens' })
+      const card = page.locator('.mindset-thought-card[data-tone="growth"]')
+      const report = card.getByRole('button', { name: 'Explore the report' })
+      const caption = card.locator('.thought-body')
+      const initialCaption = await caption.innerText()
       const session = await context.newCDPSession(page)
-      for (const side of ['left', 'right'] as const) {
+      for (const side of ['left', 'right', 'centre'] as const) {
         const box = await centerLearn(page)
-        const x = side === 'left' ? (box.left + box.zoneLeft) / 2 : (box.right + box.zoneRight) / 2
+        const x = side === 'left' ? (box.left + box.zoneLeft) / 2
+          : side === 'right' ? (box.right + box.zoneRight) / 2 : (box.zoneLeft + box.zoneRight) / 2
         const initialScroll = await page.evaluate(() => scrollY)
-        const initialCaption = await page.locator('.curiosity-copy').textContent()
         await swipe(session, x, box.y, 0, -110)
         await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(initialScroll + 50)
-        await expect(page.locator('.curiosity-copy')).toHaveText(initialCaption!)
-        await expect(lens).toHaveAttribute('data-exploring', 'false')
+        await expect(caption).toHaveText(initialCaption)
+        await expect(report).toHaveAttribute('data-exploring', 'false')
       }
 
-      await centerLearn(page)
-      const points = await lens.evaluate(e => {
-        const matrix = e.querySelector('svg')!.getScreenCTM()!
-        const start = new DOMPoint(86, 78).matrixTransform(matrix)
-        const end = new DOMPoint(267, 81).matrixTransform(matrix)
-        return { x: start.x, y: start.y, dx: end.x - start.x, dy: end.y - start.y }
-      })
+      const { zoneLeft, zoneRight, y } = await centerLearn(page)
+      const segment = (zoneRight - zoneLeft) / 4
+      expect(segment).toBeGreaterThanOrEqual(44)
       const initialScroll = await page.evaluate(() => scrollY)
-      const initialCaption = await page.locator('.curiosity-copy').textContent()
-      await swipe(session, points.x, points.y, points.dx, points.dy)
-      await expect(page.locator('.curiosity-copy')).not.toHaveText(initialCaption!)
+      await swipe(session, zoneLeft + segment / 2, y, 3 * segment, 3)
+      await expect(caption).not.toHaveText(initialCaption)
+      await expect(card.getByRole('button', { name: 'Start again' })).toBeVisible()
+      await expect(report).toHaveAttribute('data-exploring', 'false')
       expect(Math.abs(await page.evaluate(() => scrollY) - initialScroll)).toBeLessThan(2)
-      await lens.press('Home')
-      await expect(page.locator('.curiosity-copy')).toHaveText(initialCaption!)
-      await page.locator('.mindset-thought-card[data-tone="growth"]').screenshot({ path: `output/mobile-detail-polish/lens-touch-${width}.png` })
+      await report.press('Home')
+      await expect(caption).toHaveText(initialCaption)
+      await page.touchscreen.tap(zoneLeft + segment * 1.5, y)
+      await expect(caption).not.toHaveText(initialCaption)
+      await expect(report).toHaveAttribute('aria-description', /^Step 2 of 4\./)
+      const selectedCaption = await caption.innerText()
+      const selector = page.getByRole('group', { name: 'Choose a note' })
+      await selector.getByRole('button', { name: 'AI', exact: true }).tap()
+      await expect(report).toBeHidden()
+      const slider = page.getByRole('slider', { name: 'Test the invoice total' })
+      const track = (await slider.boundingBox())!
+      await slider.tap({ position: { x: track.width - 10, y: track.height / 2 } })
+      await expect(slider).toHaveValue('3')
+      await selector.getByRole('button', { name: 'People', exact: true }).tap()
+      const compare = page.locator('#what-moves-me').getByRole('button', { name: 'Compare', exact: true })
+      await compare.tap()
+      await expect(compare).toHaveAttribute('aria-pressed', 'true')
+      await selector.getByRole('button', { name: 'Build', exact: true }).tap()
+      await page.getByRole('button', { name: 'Next step in booking' }).tap()
+      await expect(page.locator('.flight-story')).toHaveAttribute('data-stage', '1')
+      await selector.getByRole('button', { name: 'Learn', exact: true }).tap()
+      await expect(report).toBeVisible()
+      await expect(caption).toHaveText(selectedCaption)
+      await card.screenshot({ path: `output/mobile-detail-polish/report-touch-${width}.png` })
     } finally {
       await context.close()
     }

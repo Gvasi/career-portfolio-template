@@ -64,7 +64,7 @@ test('a notch during an unfinished move retargets at once, and arrows chain the 
   const start = ORDER.indexOf((await stage.getAttribute('data-active'))!)
   await page.mouse.wheel(0, 100)
   await expect(reel).toHaveAttribute('data-moving', 'true')
-  // The previous travel takes ~0.7 s; the next notch lands well inside it and must not wait.
+  // The next notch lands during the previous move and must not wait.
   await page.mouse.wheel(0, 100)
   await expect(stage).toHaveAttribute('data-active', ORDER[(start + 2) % 3], { timeout: 300 })
   await expect(reel).toHaveAttribute('data-moving', 'false')

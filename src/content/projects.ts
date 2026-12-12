@@ -6,15 +6,16 @@ import type { ProjectCardData, ProjectStory } from '@/components/sections/Projec
 
 const STORIES: Record<string, ProjectStory> = {
   'this-portfolio': {
-    intro: 'Meet the person behind the CV.',
-    summary: 'My portfolio brings together interactive stories, work in progress and direct ways to start a conversation.',
+    intro: 'How much detail does a visitor need?',
+    summary: 'I put a short answer beside each project. Open one to read the trade-offs, see the tools I used or try this template on GitHub.',
+    contribution: "I designed the site so someone could meet me, inspect a project and decide how to get in touch. Keeping the content in a few editable files makes it easier for the next person to make it their own.",
     map: { label: 'Explore the experience', kind: 'journey', parts: [
       { label: 'Stories', icon: 'stories', title: 'Get a feel for how I think.', detail: 'Explore my approach to curiosity, AI and working with people. The career story adds the experience behind those ideas.' },
       { label: 'Messages', icon: 'message', title: 'Start with what’s on your mind.', detail: 'Choose a conversation topic and send me a message from the contact page. No meeting needed.' },
       { label: 'Meetings', icon: 'meeting', title: 'Turn a hello into a conversation.', detail: 'When booking is switched on, find an available time and book a call from the site. The invitation gives us a place to pick things up.' },
     ] },
     learning: { label: 'What I’m learning', title: 'The small details decide how it feels.', body: 'A good interaction works with a thumb, a keyboard and reduced motion. All three deserve the same care.' },
-    subtitle: 'Behind the digital handshake',
+    subtitle: 'Personal site and reusable template',
     next: 'Keep testing the path from exploring the site to starting a conversation.',
     decisions: [
       { label: 'Stories', question: 'Why interactive stories?', title: 'Let you explore my thinking.', body: 'Stories and a little humour let you meet the person behind the job title.', takeaway: 'Extra build and testing work. Every interaction needs to say something useful.' },
@@ -32,16 +33,17 @@ const STORIES: Record<string, ProjectStory> = {
     ],
   },
   'research-dashboard': {
-    intro: 'Ask a question. See the evidence.',
-    summary: 'A dashboard that turns a recurring product question into a small set of charts the team can trust.',
+    intro: 'What changed before the support spike?',
+    summary: 'I’m pairing support tickets with product events and release dates so the team can pick a change to investigate.',
+    contribution: "I’m bringing support tickets, product activity and release dates into one view. I started with one question from a support lead and worked back to the data needed to answer it.",
     map: { label: 'The workflow being built', kind: 'workflow', parts: [
       { label: 'Sources', icon: 'data', title: 'Bring the numbers together.', detail: 'Product events, support tickets and release notes are being loaded into one model so a question can be answered from one place.' },
       { label: 'Rules', icon: 'rules', title: 'Give each question a testable shape.', detail: 'Every chart states what it counts and what it leaves out, so a surprising number can be checked instead of argued about.' },
       { label: 'Activity', icon: 'activity', title: 'Follow what changed.', detail: 'A change log beside the charts shows which release or campaign lines up with a movement. The full loop is still being integrated and tested.' },
     ] },
     learning: { label: 'What I’m testing', title: 'Do the numbers tell the same story?', body: 'Product events, support volume and release timing need to agree before a chart deserves a place on the team’s wall.' },
-    subtitle: 'One question. One trustworthy chart.',
-    next: 'Ship one complete question: sources, definition, chart and change log.',
+    subtitle: 'Product research and reporting',
+    next: 'Check the ticket counts against the source and compare them with one release.',
     decisions: [
       { label: 'Definitions', question: 'Why define first?', title: 'Write the definition before the chart.', body: 'Each metric gets a one-line definition the team agrees on before anything is plotted.', takeaway: 'Slower to start; far fewer “which number is right?” meetings later.' },
       { label: 'Visibility', question: 'Why a change log?', title: 'Keep the context in view.', body: 'Releases and campaigns sit beside the charts, giving the team possible explanations to investigate when a number changes.', takeaway: 'Timing provides context; it does not prove that a release caused the change.' },
@@ -54,15 +56,16 @@ const STORIES: Record<string, ProjectStory> = {
     ],
   },
   'retention-signals': {
-    intro: 'Who comes back, and why?',
-    summary: 'A concept for exploring retention, onboarding impact and where users quietly leave.',
+    intro: 'Who comes back after the first week?',
+    summary: 'I want to compare groups who signed up before and after a change to onboarding, starting with a small set of sample data.',
+    contribution: "I sketched a way for account managers to decide which customers to check on. I would start with a small set of signals the team can explain to a customer.",
     map: { label: 'Three questions to explore', kind: 'questions', parts: [
       { label: 'Retention', icon: 'retention', title: 'Who comes back — and who doesn’t?', detail: 'A planned analysis of return behaviour across comparable user groups, looking for a retention question worth investigating.' },
       { label: 'Onboarding', icon: 'promotion', title: 'What does the first week really change?', detail: 'Explore how behaviour differs after onboarding changes, while keeping alternative explanations and data limits visible.' },
       { label: 'Lost value', icon: 'value', title: 'Where do users slip away?', detail: 'Look for patterns worth investigating in activity and drop-off. These are analysis directions, with no findings claimed yet.' },
     ] },
     learning: { label: 'What I want to learn', title: 'Which question changes the next move?', body: 'I want to find where the evidence can support a practical product decision.' },
-    subtitle: 'Start with a better question',
+    subtitle: 'A plan for studying retention',
     next: 'Choose one question and build a small, shareable analysis using synthetic or publishable data.',
     decisions: [
       { label: 'Focus', question: 'Why one question?', title: 'Choose one product question.', body: 'Retention, onboarding impact and lost value are possible starting points. The first version will explore one.', takeaway: 'A narrower first analysis leaves more room to check the evidence behind a decision.' },
@@ -84,11 +87,11 @@ export const projects: ProjectCardData[] = [
     shortName: 'Portfolio',
     status: 'live',
     statusLabel: 'Live',
-    thumbnail: '/images/projects/portfolio-preview.png',
-    thumbnailAlt: 'Portfolio homepage with the greeting, portrait and code-story terminal',
-    // Rendered on the laptop composition; the screenshot is the site itself.
-    artwork: { kind: 'site-preview', screenshot: '/images/projects/portfolio-preview.png' },
-    links: [{ url: '/', type: 'demo' }, { url: 'https://github.com/Gvasi/career-portfolio-template', type: 'github' }],
+    thumbnail: '/images/projects/portfolio-v2-desktop.png',
+    thumbnailAlt: 'Portfolio homepage',
+    // The desktop preview uses this screenshot. See PortfolioScene for the phone capture.
+    artwork: { kind: 'site-preview', screenshot: '/images/projects/portfolio-v2-desktop.png' },
+    links: [{ url: 'https://github.com/Gvasi/career-portfolio-template', type: 'github' }],
   },
   {
     id: 'research-dashboard',

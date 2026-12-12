@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 // Chromium. Focus containment and Escape handling are covered by the release
 // matrix evidence; this spec keeps the links themselves under test.
 
-test('mobile menu lists Home and About, links to contact, and Home works from a subpage', async ({ page }) => {
+test('mobile menu lists Home, Projects and About, links to contact, and Home works from a subpage', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/about', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: /open menu/i }).click()
@@ -14,7 +14,7 @@ test('mobile menu lists Home and About, links to contact, and Home works from a 
 
   const visibleNavLabels = await menu.locator('nav[aria-label="Main navigation"] a').evaluateAll(links =>
     links.filter(link => { const rect = link.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 }).map(link => link.textContent?.trim()))
-  expect(visibleNavLabels).toEqual(['Home', 'About'])
+  expect(visibleNavLabels).toEqual(['Home', 'Projects', 'About'])
   await expect(menu.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page')
   await expect(menu.getByRole('link', { name: 'Let’s connect' })).toHaveAttribute('href', '/contact')
   await expect(menu.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/')

@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { site } from '@/config/site'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import SocialRail from '@/components/layout/SocialRail'
 import ClientPageWrapper from '@/components/layout/ClientPageWrapper'
 import UnderConstruction from '@/components/ui/UnderConstruction'
 
@@ -35,7 +34,6 @@ export default function Blog() {
     return (
         <ClientPageWrapper>
             <a href="#main-content" className="skip-link">Skip to main content</a>
-            <SocialRail />
             <Header />
             <main role="main" id="main-content" className="pt-24 pb-12">
                 <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">

@@ -1,8 +1,15 @@
 'use client'
 
-import type { CSSProperties, RefObject } from 'react'
+import { useSyncExternalStore, type CSSProperties, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react'
 import { primaryButtonClass, secondaryButtonClass } from './contactStyles'
+
+// A visitor and the server may be on different sides of a month boundary.
+// Keep the initial calendar independent of either clock until the browser takes over.
+const subscribe = () => () => {}
+const serverCalendar = () => false
+const browserCalendar = () => true
+const placeholderDays = Array<null>(35).fill(null)
 
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
@@ -44,17 +51,18 @@ export default function BookingPanel({
   timeZone, visitorZoneLabel, availableTimes, selectedTime, onTimeSelect, timeLabel,
   timePanelVisible, onShowDates, canContinue, onContinue, dateButtonRef, timeHeadingRef,
 }: BookingPanelProps) {
-  const monthTitle = currentMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  const local = useSyncExternalStore(subscribe, browserCalendar, serverCalendar)
+  const monthTitle = local ? currentMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Calendar'
   const shiftMonth = (months: number) => onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + months, 1))
   const dayLabel = (day: number) => new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
     .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-  const noDaysThisMonth = !isLoadingSlots && !daysInMonth.some(day => day !== null && isDateAvailable(day))
+  const noDaysThisMonth = local && !isLoadingSlots && !daysInMonth.some(day => day !== null && isDateAvailable(day))
 
   return (
     <>
       <p className="contact-meeting-meta mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
         <span className="inline-flex items-center gap-1.5 text-[#06254A]"><Clock size={14} aria-hidden="true" />{minutes ? `${minutes} min · Meet` : 'Meet'}</span>
-        <span>Your local time</span>
+        <span role="status">{isLoadingSlots ? 'Checking availability…' : 'Your local time'}</span>
       </p>
       {availabilityError ? (
         <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
@@ -79,8 +87,8 @@ export default function BookingPanel({
               </button>
               <p className="contact-month-title text-sm font-semibold text-[#06254A]" aria-live="polite">
                 {monthTitle}
-                <span className="contact-calendar-loading" role="status">
-                  {isLoadingSlots && <><Loader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /><span className="sr-only">Loading available times</span></>}
+                <span className="contact-calendar-loading" aria-hidden="true">
+                  {isLoadingSlots && <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />}
                 </span>
               </p>
               <button
@@ -95,8 +103,8 @@ export default function BookingPanel({
             </div>
             <div className="contact-calendar-days grid grid-cols-7 text-center" aria-busy={isLoadingSlots}>
               {WEEKDAY_INITIALS.map((day, index) => <span key={index} aria-hidden="true" className="py-2 text-xs font-medium text-slate-500">{day}</span>)}
-              {daysInMonth.map((day, index) => {
-                if (day === null) return <span key={`empty-${index}`} />
+              {(local ? daysInMonth : placeholderDays).map((day, index) => {
+                if (day === null) return <span key={`empty-${index}`} className="min-h-11" />
                 const selected = selectedDate?.getDate() === day
                 return (
                   <button

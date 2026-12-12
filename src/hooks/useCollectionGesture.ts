@@ -44,7 +44,9 @@ export function useCollectionGesture(ref: RefObject<HTMLElement | null>, step: (
     if (!root || disabled) return
     let start: { id: number; x: number; y: number } | null = null
     const accumulator = createWheelAccumulator()
+    let suppressClickUntil = 0
     const pointerDown = (event: PointerEvent) => {
+      if (event.isPrimary) suppressClickUntil = 0
       if (!event.isPrimary || event.button !== 0 || (event.pointerType === 'mouse' && !drag)) return
       start = { id: event.pointerId, x: event.clientX, y: event.clientY }
       callback.current.onStart?.()
@@ -68,9 +70,11 @@ export function useCollectionGesture(ref: RefObject<HTMLElement | null>, step: (
         suppressClickUntil = performance.now() + 350
       }
     }
-    let suppressClickUntil = 0
     const click = (event: MouseEvent) => {
-      if (performance.now() < suppressClickUntil) { event.preventDefault(); event.stopPropagation() }
+      if (event.detail === 0 || performance.now() >= suppressClickUntil) return
+      suppressClickUntil = 0
+      event.preventDefault()
+      event.stopPropagation()
     }
     const cancel = () => { start = null }
     const onWheel = (event: WheelEvent) => {

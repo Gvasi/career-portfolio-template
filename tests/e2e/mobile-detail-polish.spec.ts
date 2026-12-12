@@ -14,28 +14,28 @@ for (const width of [320, 375, 1280]) {
   test(`thinking cards retain their layout through every interaction at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('/about')
     await page.getByRole('button', { name: 'Decline', exact: true }).click()
     const section = page.locator('#what-moves-me')
     const heights: number[] = []
-    for (const [tone, label] of [['growth', 'Learn — Always curious'], ['ai', 'AI — Co-pilot mode'], ['people', 'People — Common ground'], ['proof', 'Build — From idea to use']]) {
+    for (const [tone, label] of [['growth', 'Learn'], ['ai', 'AI'], ['people', 'People'], ['proof', 'Build']]) {
       if (width < 768) await section.getByRole('button', { name: label, exact: true }).click()
       const card = section.locator(`.mindset-thought-card[data-tone="${tone}"]`)
       await card.scrollIntoViewIfNeeded()
       await captionFits(card)
       heights.push((await card.boundingBox())!.height)
       if (tone === 'growth') {
-        const lens = card.getByRole('button', { name: 'Explore beneath the surface with the lens' })
-        for (let i = 0; i < 3; i++) { await lens.press('Enter'); await captionFits(card) }
+        const report = card.getByRole('button', { name: 'Explore the report' })
+        for (let i = 0; i < 3; i++) { await report.press('Enter'); await captionFits(card) }
       } else if (tone === 'ai') {
-        const slider = card.getByRole('slider', { name: 'Follow my thinking' })
+        const slider = card.getByRole('slider', { name: 'Test the invoice total' })
         for (let i = 1; i <= 3; i++) {
           await slider.press('ArrowRight')
           await expect(slider).toHaveAttribute('aria-valuetext', new RegExp(`^${i + 1} of 4:`))
           await captionFits(card)
         }
       } else if (tone === 'people') {
-        for (const choice of ['Listen', 'Ask', 'Explore', 'Simplify']) {
+        for (const choice of ['Listen', 'Ask', 'Compare', 'Agree']) {
           await card.getByRole('button', { name: choice, exact: true }).click()
           await captionFits(card)
         }
@@ -66,11 +66,14 @@ for (const width of [320, 375, 1280]) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await page.getByRole('button', { name: 'Decline', exact: true }).click()
+    const stage = page.locator('[data-project-stage]')
+    await expect(stage.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', 'https://github.com/Gvasi/career-portfolio-template')
     const open = page.getByRole('button', { name: 'Explore the build', exact: true })
     await open.click()
     const dialog = page.locator('.project-dialog')
     const close = dialog.getByRole('button', { name: 'Close dialog' })
-    const visit = dialog.getByRole('link', { name: 'Visit This Portfolio (opens in a new tab)' })
+    const visit = dialog.getByRole('link', { name: 'Visit This Portfolio on GitHub (opens in a new tab)' })
+    await expect(visit).toHaveAttribute('href', 'https://github.com/Gvasi/career-portfolio-template')
     const x = (await close.boundingBox())!, arrow = (await visit.boundingBox())!
     expect(x.width).toBe(44); expect(x.height).toBe(44)
     expect(arrow.width).toBe(44); expect(arrow.height).toBe(44)

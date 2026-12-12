@@ -14,7 +14,7 @@ You can keep direct email as your only contact option. Change `site.contactEmail
 
 ## Make the terminal sound like you
 
-Edit `codeStories` in `src/content/home.ts`. Each story has a tab title, filename, language, outcome phrase and short lines of display text.
+Edit `codeStories` in `src/content/home.ts`. Each story has a tab title, filename, language and short lines of display text.
 
 For example, a data professional could replace one story with:
 
@@ -23,7 +23,6 @@ For example, a data professional could replace one story with:
   title: 'Data',
   file: 'questions.sql',
   language: 'SQL',
-  outcome: 'clearer answers.',
   lines: [
     'SELECT question, evidence, next_step',
     'FROM this_weeks_work',
@@ -32,7 +31,7 @@ For example, a data professional could replace one story with:
 }
 ```
 
-These lines are displayed, not executed. They can be playful, but should still say something about you. Keep them short enough to read on a phone; the hero sentence ends with `outcome`, so read the two together.
+The terminal displays these lines as text. Keep them short enough to read on a phone. Edit the introduction separately in `hero`.
 
 If the terminal does not suit your work, remove the `HeroTerminal` import and `.sg-terminal-slot` element from `src/components/sections/Hero/Hero.tsx`. Then adjust the corresponding grid rules in `hero.css`—removing the component alone leaves the space reserved for it. A short written introduction or one piece of work can take its place.
 
@@ -57,12 +56,12 @@ Paths below are relative to the repository. Read each component's imports as you
 | What you want | Start here | Bring along or adapt |
 |---|---|---|
 | Greeting and code-story terminal | `src/components/sections/Hero/` | `src/config/site.ts`, the `hero` and `codeStories` content, `src/hooks/useMotionActivity.ts`, `src/lib/selectionMotion.ts`, portrait assets and `scripts/prepare-portrait.mjs` |
-| Interactive mindset cards | `src/components/sections/WhatMovesMe/` | The folder's artwork and CSS, `SelectionPanel`, motion helpers and the words embedded in the cards |
-| Chapter reader with small animations | `src/components/sections/HowIWork/` | The chapter content in `src/content/home.ts`, motion helpers, its CSS modules and `public/animations/how-i-work/` |
-| Project reel and case-study dialog | `src/components/sections/Projects/` | `src/content/projects.ts`, `InteractiveDialog`, `useCollectionGesture`, motion helpers, project assets and the shared tool marks |
+| Interactive About notes | `src/components/sections/WhatMovesMe/` | `NOTES` in `src/content/home.ts`, the CSS modules, shared selection and motion helpers |
+| Business simulations | `src/components/sections/HowIWork/` | `HOW_I_WORK` in `src/content/home.ts`, `useMotionActivity`, `horizontalTabTarget` and `playSound` |
+| Project selector, dialog and case study | `src/components/sections/Projects/` | `src/content/projects.ts`, `src/content/illustrations.ts`, `src/app/projects/[slug]/`, `InteractiveDialog`, motion and gesture hooks, and each project’s image assets |
 | Toolkit explorer | `src/components/sections/TechStack/` | `src/content/toolkit.tsx`, `src/content/toolMarks.ts`, `InteractiveDialog`, motion helpers, the folder's `tech-stack.css`, and shared dialog rules and tokens in `globals.css` |
 | Career timeline or credentials | `src/components/sections/about/` | `src/content/career.ts`, the relevant CSS modules, career images and the shared gesture and motion helpers |
-| Rotating closing invitation | `src/components/sections/Cta/` | `closingPhrases` in `src/content/home.ts`, `site` for the accessible label, the two hooks and `Cta.module.css` in that folder, plus shared font and colour tokens. Change its contact destination to yours |
+| Closing invitation | `src/components/sections/Cta/` | `invitation` in `src/content/home.ts`, the contact intent mapping, `IntentLink` and shared tokens |
 
 The closing invitation is a smaller place to start than the full project reel. For a standalone animation, the next section is smaller still.
 
@@ -78,13 +77,9 @@ Some sections import the optional `trackEvent` helper. In another app, use your 
 
 ## Borrow an animation
 
-The six chapter animations are in `public/animations/how-i-work/`. Each `.json` file has a matching `-poster.webp` still image. You can reuse those assets with a Lottie player; asset terms are in [ASSETS.md](../ASSETS.md).
+Start with `FeedScene.tsx`, `FeedScene.module.css` and `simulationModels.ts` in `src/components/sections/HowIWork/`. The scene accepts a `phase` of 0, 1 or 2 and a Boolean `animate`. Give each phase a short explanation outside the graphic for screen readers.
 
-For the existing React behaviour, start with `SectionAccent.tsx` and `SectionAccent.module.css` in `src/components/sections/HowIWork/`. The `artwork` map chooses the file, speed and position for each chapter. It uses `useMotionActivity` to pause work offscreen and shows a still frame when the visitor prefers less motion.
-
-Keep the still image. The animation should add character without making someone wait for the information. If you replace a JSON file, replace its poster too.
-
-For the smaller interface transitions, look at `src/lib/selectionMotion.ts`. For offscreen and reduced-motion handling, look at `src/hooks/useMotionActivity.ts` and `src/components/layout/MotionPreferences.tsx`. These are useful patterns to adapt even if you do not keep any of the page design.
+The parent handles playback and manual steps. It starts at the result when visitors prefer reduced motion. For a static embed, pass `phase={2}` and `animate={false}`. No video or external animation player is required.
 
 ## Keep the useful parts, remove the rest
 

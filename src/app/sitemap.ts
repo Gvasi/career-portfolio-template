@@ -1,3 +1,4 @@
+import { projects as PROJECTS } from '@/content/projects'
 import { site, SITE_URL } from "@/config/site"
 import { isDemoMode } from '@/lib/demo'
 import type { MetadataRoute } from 'next'
@@ -25,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly',
       priority: 0.6,
     },
+    ...PROJECTS.map(({ id }) => ({ url: BASE_URL + '/projects/' + id })),
     { url: `${BASE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
   ]
 }

@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { motion, MotionConfig, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { Sparkles } from 'lucide-react'
 import { aboutIntro, journeyHeading, milestones } from '@/content/career'
 import { useMediaQuery } from '@/hooks/useMotionActivity'
-import DepthFrame from './DepthFrame'
-import ProcessRail from './ProcessRail'
+import { ArrowDown, Download } from 'lucide-react'
+import { site } from '@/config/site'
 import CareerChapter from './CareerChapter'
+import LocalTime from './LocalTime'
 import './about-experience.css'
 
 const ease = [.22, 1, .36, 1] as const
@@ -22,15 +22,20 @@ function AboutHero({ reduced }: { reduced: boolean }) {
   return <section id="about" className="ae-hero ae-section-width" aria-labelledby="about-title">
     <div className="ae-hero-grid">
       <div className="ae-hero-copy">
-        <motion.h1 id="about-title" {...enter(.14, false)}>People bring me problems. I help find a way forward<span>.</span></motion.h1>
+        <motion.h1 id="about-title" {...enter(.14, false)}>{aboutIntro.headlineStatic}{' '}<em>{aboutIntro.emphasis}.</em></motion.h1>
         <motion.p className="ae-hero-description" {...enter(.26, false)}>{aboutIntro.dek}</motion.p>
+        <motion.p className="ae-hero-description" {...enter(.32, false)}>{aboutIntro.direction}</motion.p>
+        <div className="ae-actions">
+          <a href="#career-journey">My experience <ArrowDown size={17} aria-hidden="true" /></a>
+          <a href={site.assets.cv} target="_blank" rel="noopener noreferrer" aria-label="Download CV (PDF, opens in a new tab)"><Download size={17} aria-hidden="true" /> Download CV</a>
+        </div>
       </div>
-      <motion.div className="ae-portrait-column" {...enter(.22)}>
-        <DepthFrame portrait reduced={reduced}>
-          <div className="ae-portrait-image"><Image src={aboutIntro.portraitSrc} alt={aboutIntro.portraitAlt} fill priority sizes="(max-width:767px) 45vw, (max-width:1100px) 320px, 24vw" /></div>
-        </DepthFrame>
-      </motion.div>
-      <ProcessRail reduced={reduced}/>
+      <figure className="ae-portrait-stack">
+        <motion.div className="ae-portrait-column" {...enter(.22)}>
+          <Image src={aboutIntro.portraitSrc} alt={aboutIntro.portraitAlt} fill loading="eager" sizes="(max-width:767px) 32vw, (max-width:1100px) 32vw, 360px" />
+        </motion.div>
+        <LocalTime />
+      </figure>
     </div>
   </section>
 }
@@ -78,7 +83,6 @@ function CareerTimeline({ reduced }: { reduced: boolean }) {
   return <section id="career-journey" className="ae-journey" aria-labelledby="journey-title">
     <div className="ae-section-width">
       <div className="ae-journey-heading">
-        <p className="ae-eyebrow section-eyebrow"><Sparkles size={16} aria-hidden="true"/>The journey</p>
         <h2 id="journey-title">{journeyHeading.title}<span>.</span></h2>
         <p>{journeyHeading.subhead}</p>
       </div>

@@ -10,8 +10,7 @@ Flat geometric illustrations in the site's palette, written as SVG and rendered 
 |---|---|
 | `public/images/career/{product-development,analytics,learning,operations,support}.webp` | one 1280×853 illustration per example career chapter |
 | `public/images/projects/research-dashboard.png`, `retention-signals.png` | 1448×1086 covers for the two example projects (transparent background) |
-| `public/images/projects/portfolio-preview.png` | a 1280×800 screenshot of this template's own home page, shown on the laptop composition |
-| `public/animations/how-i-work/{translate,growth,ai,data,systems,momentum}.json` and `*-poster.webp` | six small Lottie animations (512×512, 30 fps, looping shape layers, hand-written JSON) and their still frames |
+| `public/images/projects/portfolio-v2-desktop.png`, `portfolio-v2-mobile.png` | desktop and phone browser captures of the fictional home page (1265 × 791 and 375 × 750) |
 | `public/images/favicon.webp`, `public/apple-touch-icon.png`, `src/app/favicon.ico` | the "AE" monogram tile of the example person |
 | `docs/images/template-home.jpg`, `template-project.jpg`, `template-mobile.jpg` | screenshots of this template's fictional demo; capture details in `docs/images/README.md` |
 | `docs/images/social-preview.jpg` | repository share card made from the real home screenshot and the adjacent editable HTML layout |
@@ -23,7 +22,6 @@ These images are offered for reuse with the template. No claim of exclusive copy
 | files | origin |
 |---|---|
 | `public/images/profile/portrait-source.png`, its `portrait-*.webp` derivatives, `public/images/profile/about-portrait.webp`, `src/assets/opengraph/portrait.png` | A generated editorial illustration of the fictional Alex. See [artwork notes](docs/artwork.md) for provenance and replacement guidance. Responsive sizes and the sharing portrait are encoded by `scripts/prepare-portrait.mjs`. |
-| `public/images/projects/laptop-frame.webp` | A transparent 1448×1086 rendering (WebP, encoded from the original PNG) of an open laptop with an empty screen, produced from a text prompt with an image-generation tool during the original site's build and kept because it carries no identity. The site projects the screenshot onto it (`src/components/sections/Projects/ProjectArtwork.tsx`). It is offered with the rest of the template; no claim of exclusive copyright in a generated image is made. |
 
 ## 3. Sample document (original, fictional; MIT)
 
@@ -33,7 +31,7 @@ These images are offered for reuse with the template. No claim of exclusive copy
 
 ## 4. Inline vector art (code, MIT)
 
-The *What moves me* cards (`src/components/sections/WhatMovesMe/*.tsx`), the project map objects and the process illustration on the About page are SVG written in the components for the original site; they are source code and ship under the MIT licence with it.
+The interactive notes, project illustrations, About clock and business simulations use HTML, CSS and original inline SVG in `src/components/sections/`. The sample data is fictional. Icons from Lucide and third-party tool marks retain their respective licences.
 
 ## 5. Tool marks (third-party trademarks)
 

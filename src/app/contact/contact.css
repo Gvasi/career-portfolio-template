@@ -1,6 +1,9 @@
 .contact-main { display: grid; align-items: center; padding-block: 20px; }
 .contact-workspace { width: 100%; }
 .contact-aside { padding: 30px; isolation: isolate; }
+.contact-page .contact-heading h1 { margin: 0; font: 400 clamp(2.55rem, 3.2vw, 2.85rem)/1.08 var(--v2-display); letter-spacing: -.038em; }
+.contact-heading h1 em { color: #97e4d1; }
+.contact-page .contact-stage h2 { font-weight: 500; letter-spacing: -.026em; }
 .contact-aside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 100% 45%, #11657955, transparent 65%); }
 .contact-intro { margin-top: 16px; }
 .contact-controls { padding: 26px 30px; }
@@ -31,8 +34,10 @@
 .contact-topics button[aria-pressed="true"] { border-color: #118578; }
 .contact-time-reveal { animation: contact-stage-in .3s ease both; }
 @media (min-width: 1024px) {
-  .contact-workspace { min-height: min(650px, calc(100svh - 116px)); }
+  .contact-workspace { min-height: min(678px, calc(100svh - 116px)); }
+  .contact-aside { display: flex; flex-direction: column; }
   .contact-aside > a { font-size: 12px; }
+  .contact-aside .hello-machine { margin-block: auto; padding-block: 22px; }
 }
 @media (min-width: 1024px) and (max-height: 760px) {
   .contact-main { padding-block: 10px; }
@@ -43,17 +48,16 @@
   .contact-page .contact-aside h1 { font-size: 2.3rem; }
 }
 @media (max-width: 1023px) {
-  .contact-aside > .section-eyebrow { display:none; }
   .contact-main { padding-block: 12px; align-items: start; }
   .contact-aside { padding: 18px 24px; padding-right: 104px; }
-  .contact-page .contact-aside h1 { font-size: 1.7rem; }
+  .contact-page .contact-aside h1 { font-size: 1.875rem; }
   .contact-page .contact-intro { margin-top: 6px; font-size: .8rem; line-height: 1.5; }
   .contact-controls { padding: 20px 24px; }
 }
 @media (max-width: 639px) {
   .contact-main { padding: 8px; }
   .contact-workspace { border-radius: 22px; }
-  .contact-aside { padding: 15px 18px; padding-right: 95px; }
+  .contact-aside { padding: 14px 18px; padding-right: 95px; }
   .contact-controls { padding: 16px; }
   .contact-topics { margin-top: 12px; }
   .contact-topics legend { font-size: 12px; }
@@ -76,7 +80,7 @@
 }
 @media (max-width: 374px) {
   .contact-aside { padding-right: 74px; }
-  .contact-page .contact-aside h1 { font-size: 1.45rem; }
+  .contact-page .contact-aside h1 { font-size: 1.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .contact-page *, .contact-page *::before { animation: none !important; transition-duration: .01ms !important; }
@@ -84,7 +88,6 @@
 }
 
 .hello-machine { margin:26px 0 20px; perspective:900px; }
-.hello-machine-label { display:flex; justify-content:space-between; color:#adc9d5; font:10px/1.4 var(--font-fira-code),monospace; letter-spacing:.1em; margin-bottom:14px; }
 .hello-note { position:relative; width:100%; text-align:left; transform:rotate(-1.5deg); }
 .hello-note-back { position:absolute; inset:3px 2px; border-radius:14px; background:#315968; transform:rotate(3.5deg) translate(1px,5px); }
 .hello-note-back-second { transform:rotate(-2deg) translate(-1px,8px); background:#234857; }
@@ -125,7 +128,7 @@
   .contact-mobile-copy>span { grid-area:1/1; }
 }
 @media(min-width:1024px) and (max-height:760px) {
-  .hello-machine { margin:18px 0; }
+  .contact-aside .hello-machine { padding-block:16px; }
   .hello-note-sheet { padding:16px 18px; grid-template-rows:auto minmax(84px,1fr) minmax(70px,auto); }
   .hello-note-message { padding-top:17px; font-size:21px; }
   .hello-note-progress { margin-top:17px; }
@@ -147,3 +150,11 @@
 .contact-topics legend, .contact-page .contact-meeting-meta, .contact-aside>a { font-size:var(--type-label); }
 .contact-mode { white-space:nowrap; }
 @media(max-width:359px) { .contact-mode>svg { display:none; } }
+
+/* Seven full-size targets with narrow outer gutters on the smallest phones. */
+@media (max-width: 359px) {
+  .contact-main { padding-inline: 3px; }
+  .contact-controls { padding-inline: 12px; }
+  .contact-calendar-days { margin-inline: -10px; }
+  .contact-topics button { gap: 4px; padding-inline: 4px; }
+}

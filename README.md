@@ -54,10 +54,10 @@ Start with an introduction, one project you can explain well, and a way to get i
 
 Open either image for a closer look, or [try the demo](https://career-portfolio-demo.vercel.app) to explore the interactions.
 
-- **Show your work:** project walkthroughs with decisions and tools, a career timeline and credentials.
-- **Make it personal:** a code-story terminal, animated chapters and an editable toolkit explorer. Keep only the sections you need.
-- **Let people reach you:** direct email, with optional booking and message delivery.
-- **Support different visitors:** responsive layouts, keyboard interactions, reduced motion and consent-gated analytics.
+- **Show your work** with shareable project pages, short walkthroughs, a career timeline and credentials.
+- **Make it personal** with a code terminal, three interactive business simulations, editable notes and a toolkit explorer.
+- **Let people reach you** by email or enable the optional scheduling and messaging integrations.
+- **Support different visitors** with keyboard and touch controls, reduced motion and opt-in analytics.
 
 ## Make it yours
 
@@ -66,8 +66,8 @@ Start with these three places. The customisation guide also points out the optio
 | where | what |
 |---|---|
 | `src/config/site.ts` | name, role, location, public URL, public contact address, GitHub/LinkedIn and social profiles, optional chat link, asset paths |
-| `src/content/` | `home.ts` (greeting, code stories, How I work chapters, closing phrases), `career.ts` (career chapters, credentials, About intro), `projects.ts` (the project reel and its stories), `toolkit.tsx` (tool catalogue and notes), `contact.ts` (topics and notes) |
-| `public/` | your portrait (`images/profile/portrait-source.png`; the sizes are generated), About portrait, career and project illustrations, CV (`documents/sample-cv.pdf`), icons and the six chapter animations |
+| `src/content/` | `home.ts` for the greeting, terminal, simulations, notes and invitation, `career.ts` for About, `projects.ts` for project stories, `illustrations.ts` for sample charts, `toolkit.tsx` and `contact.ts` |
+| `public/` | your portrait (`images/profile/portrait-source.png`; the sizes are generated), About portrait, career and project illustrations, CV (`documents/sample-cv.pdf`), icons and portfolio preview screenshots |
 
 The example person, employers, certificates and projects are fictional. Replace them before you deploy under your own name.
 
@@ -106,7 +106,7 @@ pnpm check:content # before your own launch: find leftover example content and m
 
 ## Stack
 
-Next.js 16.3 · React 19.1 · TypeScript (strict) · Tailwind CSS 4 · Framer Motion 12 · Lottie. See [package.json](package.json) for the full dependency list. Install from the committed lockfile; other versions are untested.
+Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS 4 · Framer Motion 15 · CSS modules and SVG. See [package.json](package.json) for the full dependency list. Install from the committed lockfile; other versions are untested.
 
 ## Scope and known limits
 

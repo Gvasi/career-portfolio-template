@@ -3,13 +3,14 @@ import { isDemoMode } from '@/lib/demo'
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
-  if (site.exampleContent || isDemoMode()) return { rules: { userAgent: '*', disallow: '/' } }
+  // Crawlers must be able to read the demo’s noindex metadata.
+  const showSitemap = !site.exampleContent && !isDemoMode()
   return {
     rules: {
       userAgent: '*',
       allow: '/',
       disallow: '/api/',
     },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    ...(showSitemap ? { sitemap: SITE_URL + '/sitemap.xml' } : {}),
   }
 }

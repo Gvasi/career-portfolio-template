@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowLeft, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMediaQuery } from '@/hooks/useMotionActivity'
 import { ToolMark } from '../TechStack/TechStack'
 import { BrandIcon } from '../TechStack/TechIcons'
@@ -11,30 +10,29 @@ import { DecisionCard } from './StoryReveals'
 import type { ProjectCardData } from './projectTypes'
 import styles from './CaseStudy.module.css'
 import SelectionPanel from '@/components/ui/SelectionPanel'
-import { selectionTransition } from '@/lib/selectionMotion'
 
 export function DecisionsView({ project }: { project: ProjectCardData }) {
   const [selected, setSelected] = useState(0)
   const [learning, setLearning] = useState(false)
   const mobile = useMediaQuery('(max-width:767px)')
-  const reduced = useMediaQuery('(prefers-reduced-motion:reduce)')
   const uid = useId()
   const story = project.story
   return (
     <div className={styles.decisions}>
       <div className={styles.decisionHeading}>
-        <h3>{learning ? story.learning.label : 'Behind the build.'}</h3>
+        <h3>{learning ? story.learning.label : project.status === 'concept' ? 'Behind the idea.' : 'Behind the build.'}</h3>
         <button type="button" aria-expanded={learning} aria-controls={`${uid}-learning`} onClick={() => setLearning(!learning)}>
-          {learning ? <ArrowLeft size={17}/> : <Lightbulb size={17}/>}<span>{learning ? 'Choices' : 'Learning'}</span>
+          {learning && <ArrowLeft size={17} aria-hidden="true"/>}
+          <span>{learning ? 'Choices' : 'Learning'}</span>
+          {!learning && <ArrowRight size={17} aria-hidden="true"/>}
         </button>
       </div>
       <div hidden={learning} className={styles.choicesBody}>
         {mobile && (
-          <div className={styles.choiceSelectors} aria-label="Choose a decision">
+          <div className={styles.choiceSelectors} role="group" aria-label="Choose a decision">
             {story.decisions.map((item, i) => (
               <button key={item.label} type="button" aria-pressed={selected === i} onClick={() => setSelected(i)}>
-                {selected === i && <motion.span className={styles.choiceMarker} layoutId={`${uid}-choice`} transition={reduced ? { duration: 0 } : selectionTransition}/>}
-                <span>{item.label}</span>
+                {item.label}
               </button>
             ))}
           </div>
@@ -48,7 +46,6 @@ export function DecisionsView({ project }: { project: ProjectCardData }) {
         </div>
       </div>
       <div id={`${uid}-learning`} className={styles.learningPanel} hidden={!learning}>
-        <Lightbulb className={styles.lessonIcon} size={32}/>
         <h4>{story.learning.title}</h4>
         <p>{story.learning.body}</p>
         <div><span>Next step</span><p>{story.next}</p></div>
@@ -70,7 +67,6 @@ export function StackView({ project }: { project: ProjectCardData }) {
   const libraryRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLDivElement>(null)
   const gridRef = useRef<HTMLDivElement>(null)
-  const reduced = useMediaQuery('(prefers-reduced-motion:reduce)')
   const tools = project.story.tools
   // The selected item determines its page, including after the grid changes size.
   const pages = Math.max(1, Math.ceil(tools.length / capacity))
@@ -111,7 +107,7 @@ export function StackView({ project }: { project: ProjectCardData }) {
     <div className={styles.stack}>
       <div ref={libraryRef} className={styles.toolLibrary}>
         <div ref={headingRef} className={styles.libraryHeading}>
-          <span>{project.status === 'concept' ? 'Planned tools' : 'Tools'}</span>
+          <span>{project.status === 'concept' ? 'Possible tools' : 'Tools'}</span>
           <span className={styles.libraryMeta}>
             <span className={styles.toolCount} aria-live="polite" aria-label={pages > 1 ? `Tools ${start + 1} to ${start + visible.length} of ${tools.length}` : undefined}>
               {pages > 1 ? `${start + 1}–${start + visible.length} of ${tools.length}` : `${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}`}
@@ -134,15 +130,15 @@ export function StackView({ project }: { project: ProjectCardData }) {
           ))}
         </div>
       </div>
-      <div className={styles.toolDetail} aria-live="polite">
-        <motion.div key={tool} initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .32, ease: [.22, 1, .36, 1] }}>
+      <div className={styles.toolDetail} aria-live="polite" aria-atomic="true">
+        <div key={tool}>
           <div className={styles.toolDetailHeader}>
             <span className={styles.toolIcon}><Mark name={selected.name}/></span>
             <div><h3>{selected.name}</h3><p>{selected.role}</p></div>
           </div>
           <div className={styles.toolExplanation}><span>Where it fits</span><p>{selected.detail}</p></div>
           <div className={styles.toolExplanation}><span>Why this choice</span><p>{selected.why}</p></div>
-        </motion.div>
+        </div>
       </div>
     </div>
   )

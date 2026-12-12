@@ -39,8 +39,26 @@ for (const width of [320, 375]) {
     }
 
     await dialog.getByRole('button', { name: 'Stories', exact: true }).click()
-    await expect(first.getByRole('button', { name: 'Close reasoning: Let you explore my thinking.', exact: true })).toHaveAttribute('aria-expanded', 'true')
+    await expect(first.getByRole('button', { name: 'Back to the choice: Let you explore my thinking.', exact: true })).toHaveAttribute('aria-expanded', 'true')
     await expect(dialog.getByRole('article')).toHaveCount(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
   })
 }
+
+test('the first project decision is readable before scrolling on a short phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Decline', exact: true }).click()
+  await page.getByRole('button', { name: 'Explore the build', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('tab', { name: 'Decisions', exact: true }).click()
+  const decision = dialog.getByRole('article')
+  const button = decision.getByRole('button', { name: /^Reveal why/ })
+  await expect(button).toBeInViewport({ ratio: 1 })
+  const rect = (await button.boundingBox())!
+  const panel = (await dialog.getByRole('tabpanel').boundingBox())!
+  expect(rect.y + rect.height).toBeLessThanOrEqual(panel.y + panel.height + 1)
+  await button.click()
+  await expect(decision.getByRole('button', { name: /^Back to the choice/ })).toHaveAttribute('aria-expanded', 'true')
+})

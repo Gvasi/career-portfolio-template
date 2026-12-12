@@ -1,46 +1,42 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
-import { site } from '@/config/site'
+import { useState } from 'react'
 import type { ProjectCardData } from './projectTypes'
+import { playSound } from '@/lib/sound'
+import PortfolioScene, { portfolioModes } from './PortfolioScene'
+import Image from 'next/image'
+import SampleScene, { sampleModes } from './SampleScene'
 import styles from './ProjectArtwork.module.css'
 
-/** The site's own screenshot is projected onto the rendered device; the phone mock beside it repeats the greeting. */
-function Laptop({ screenshot }: { screenshot: string }) {
-  const host = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-  useEffect(() => {
-    const root = host.current
-    if (!root) return
-    const observer = new ResizeObserver(() => setWidth(Math.min(root.clientWidth, root.clientHeight * 1448 / 1086)))
-    observer.observe(root)
-    return () => observer.disconnect()
-  }, [])
-  return (
-    <div ref={host} className={styles.laptop}>
-      <div className={styles.canvas} style={{ transform: `translate(-50%, -50%) scale(${width / 1448})` }}>
-        <Image className={styles.frame} src="/images/projects/laptop-frame.webp" alt="" width={1448} height={1086} sizes="(max-width:767px) 320px, 640px"/>
-        <div className={styles.screen}><Image src={screenshot} alt="" width={1265} height={791} sizes="(max-width:767px) 280px, 550px"/></div>
-        <div className={styles.phone}>
-          <i/>
-          <strong>Hi, I’m {site.firstName}.</strong>
-          <Image src={site.assets.aboutPortrait} alt="" width={170} height={235} sizes="70px"/>
-          <span>{site.role}</span>
-          <b/>
-        </div>
-      </div>
-    </div>
-  )
+interface ArtworkProps {
+  project: ProjectCardData
+  active?: boolean
+  onInteract?: () => void
 }
 
-export default function ProjectArtwork({ project, preview = false }: { project: ProjectCardData; preview?: boolean }) {
-  const sizes = preview ? '(max-width:767px) 120px, 420px' : '(max-width:767px) 320px, 600px'
+export default function ProjectArtwork({ project, active = true, onInteract }: ArtworkProps) {
+  const [mode, setMode] = useState(0)
+  const modes = project.artwork.kind === 'site-preview' ? portfolioModes : sampleModes[project.id]
   return (
-    <div className={styles.composition} data-art-project={project.id} data-preview={preview} aria-hidden="true">
-      {project.artwork.kind === 'site-preview'
-        ? <Laptop screenshot={project.artwork.screenshot}/>
-        : <Image className={styles.object} src={project.artwork.src} alt="" fill sizes={sizes}/>}
+    <div className={styles.composition} data-art-project={project.id} data-active={active}>
+      <div className={styles.scene} aria-hidden={project.artwork.kind !== 'site-preview'}>
+        {project.artwork.kind === 'site-preview'
+          ? <PortfolioScene screenshot={project.artwork.screenshot} mode={mode} onInteract={onInteract} />
+          : modes ? <SampleScene id={project.id} mode={mode} active={active} />
+          : <Image src={project.artwork.src} alt="" className={styles.object} fill sizes="(max-width:767px) 352px, 520px" />}
+      </div>
+      {modes && (
+        <div className={styles.controls} role="group" aria-label={project.title + ' illustration'}>
+          {modes.map(({ label }, index) => (
+            <button key={label} type="button" aria-pressed={mode === index} onClick={() => {
+              onInteract?.()
+              if (index !== mode) playSound('select')
+              setMode(index)
+            }}>{label}</button>
+          ))}
+          <span className="sr-only" aria-live="polite">{modes[mode].description}</span>
+        </div>
+      )}
     </div>
   )
 }

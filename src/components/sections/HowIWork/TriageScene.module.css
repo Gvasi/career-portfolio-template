@@ -1,0 +1,74 @@
+.scene {
+  --paper: #fffcf6;
+  --ink: #322839;
+  --rule: #e2dce0;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 22% 78%;
+  padding: 1cqw 5cqw 2cqw;
+  background: var(--paper);
+  color: var(--ink);
+  isolation: isolate;
+  font: 400 max(.75rem, 3.86cqw)/1.25 var(--font-ui);
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+}
+.scene * { transition: none; }
+.scene [data-tag="Login"] { --tint: #ede7fb; color: #6947bb; }
+.scene [data-tag="Refund"] { --tint: #ffeadc; color: #b94a20; }
+.text { color: var(--ink); }
+.heading, .message, .label, .source { display: flex; align-items: center; }
+.heading {
+  gap: 2cqw;
+  color: var(--ink);
+  font-size: 4cqw;
+  font-weight: 600;
+  border-bottom: 1px solid var(--rule);
+}
+.heading svg, .label svg { width: 4.8cqw; height: auto; stroke-width: 1.8; }
+.heading span:last-child, .id, .source {
+  margin-left: auto;
+  font-size: max(.6875rem, 3.48cqw);
+  color: #625867;
+  font-weight: 400;
+}
+.inbox, .ranking { display: grid; grid-auto-rows: 1fr; }
+.message { gap: 2.7cqw; }
+.message + .message { border-top: 1px solid var(--rule); }
+.id { margin: 0; font-family: var(--font-code); }
+.tag { font-weight: 500; border-radius: 6cqw; padding: 1cqw 2.1cqw; background: var(--tint); font-size: 3.6cqw; }
+.leader { flex: 1; background: currentColor; height: 1px; opacity: .44; transform-origin: left; }
+.issue {
+  display: grid;
+  align-content: center;
+  gap: 2.36cqw;
+  background: var(--paper);
+}
+.issue[data-first="true"] { z-index: 1; }
+.issue:first-child[data-first="false"] { transform: translateY(100%); }
+.issue:last-child[data-first="true"] { transform: translateY(-100%); }
+.label { gap: 1.8cqw; font-size: 4.14cqw; font-weight: 500; }
+.label .text { margin-right: auto; }
+.label strong { font: 600 6.95cqw/1 var(--font-ui); letter-spacing: -.06em; }
+.source { gap: 2.1cqw; }
+.source span { font-size: 4.5cqw; }
+.marks { width: 100%; }
+.marks path { transform-origin: center; transform-box: fill-box; transform: scale(.2); opacity: 0; }
+.scene[data-people="true"] .marks path { transform: scale(1); opacity: 1; }
+.scene[data-people="true"] .marks rect { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-animate="true"] .message:nth-child(2) { --scan: 150ms; }
+  .scene[data-animate="true"] .message:nth-child(3) { --scan: 300ms; }
+  .scene[data-animate="true"] .leader { animation: scan 300ms var(--v2-ease) var(--scan, 0ms) backwards; }
+  .scene[data-animate="true"] .tag { animation: tag 250ms var(--v2-ease) calc(var(--scan, 0ms) + 150ms) backwards; }
+  .scene[data-animate="true"] .marks { animation: group 450ms var(--v2-ease); }
+  .scene[data-animate="true"] .marks g { transition: transform 450ms var(--v2-ease), opacity 260ms ease; }
+  .scene[data-animate="true"] .marks path { transition: transform .33s var(--v2-ease), opacity .18s ease; }
+  .scene[data-animate="true"][data-people="true"] .marks path { transition-delay: .18s; }
+  .scene[data-animate="true"] .marks rect { transition: opacity .17s ease .14s; }
+  .scene[data-animate="true"] .issue { transition: transform .48s cubic-bezier(.77, 0, .175, 1) .18s; }
+}
+@keyframes scan { from { transform: scaleX(.05); opacity: .2; } }
+@keyframes tag { from { transform: translateX(-1.6cqw); opacity: .4; } }
+@keyframes group { from { clip-path: inset(0 96% 0 0); } to { clip-path: inset(0); } }

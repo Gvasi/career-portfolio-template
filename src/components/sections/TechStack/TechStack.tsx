@@ -3,10 +3,10 @@
 import './tech-stack.css'
 import { useLayoutEffect, useState, useRef } from 'react'
 import Image from 'next/image'
-import { Cpu, Pause, Play, Layers3, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Pause, Play, Layers3, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMotionActivity } from '@/hooks/useMotionActivity'
 import InteractiveDialog from '@/components/ui/InteractiveDialog'
-import { marqueeRows, explorerCategories, techStack, TOOL_COUNT, type TechItem, type TechRow } from '@/content/toolkit'
+import { toolkitIntro, marqueeRows, explorerCategories, techStack, TOOL_COUNT, type TechItem, type TechRow } from '@/content/toolkit'
 import { toolNotes } from '@/content/toolkit'
 import { TOOL_MARKS } from '@/content/toolMarks'
 import { BrandIcon } from './TechIcons'
@@ -72,14 +72,12 @@ function TechStackMarquee({ rows, paused }: { rows: TechRow[]; paused: boolean }
     <div className="ts-marquee" data-paused={paused}>
       {rows.map((row, rowIndex) => (
         <div key={row.caption} className="ts-row">
-          <div className="toolkit-row-caption mx-auto w-full max-w-[var(--page-max)] px-4 sm-plus:px-6">
-            <span className="relative text-[0.8125rem] font-semibold uppercase tracking-[0.18em] text-slate-500">
-              {row.caption}
-            </span>
-          </div>
-          <div className={row.reverse ? 'ts-track ts-rev' : 'ts-track'} aria-label={row.ariaLabel}>
-            <TechStackGroup items={row.items} keyPrefix={`row${rowIndex}-a`} />
-            <TechStackGroup items={row.items} keyPrefix={`row${rowIndex}-b`} hidden />
+          <h3 className="v2-container toolkit-row-caption">{row.caption}</h3>
+          <div className="ts-mask">
+            <div className={row.reverse ? 'ts-track ts-rev' : 'ts-track'} aria-label={row.ariaLabel}>
+              <TechStackGroup items={row.items} keyPrefix={`row${rowIndex}-a`} />
+              <TechStackGroup items={row.items} keyPrefix={`row${rowIndex}-b`} hidden />
+            </div>
           </div>
         </div>
       ))}
@@ -219,46 +217,44 @@ export default function TechStack() {
   const ref = useRef<HTMLElement>(null)
   const { active, reduced } = useMotionActivity(ref)
   return (
-    <section id="work" ref={ref} className="section-shell toolkit-section overflow-hidden">
-      <div className="text-center mb-6 px-4 sm-plus:px-6">
-        <div className="section-eyebrow"><Cpu size={16} aria-hidden="true" /><span>Toolkit</span></div>
-        <h2 className="section-title text-transparent bg-clip-text bg-gradient-to-r from-[#072d5f] via-[#0b3b72] to-[var(--c-teal-ink)] mb-2 md:mb-4">What I Build With</h2>
-      </div>
-      {reduced ? (
-        // Reduced motion lists every tool instead of scrolling them past.
-        <div className="toolkit-library">
-          {marqueeRows.map(row => (
-            <div key={row.caption}>
-              <h3 className="mb-5 text-center text-xs font-semibold tracking-widest text-slate-500">{row.caption}</h3>
-              <div className="toolkit-grid">{row.items.map(tech => <TechStackItem key={tech.name} tech={tech} />)}</div>
-            </div>
-          ))}
+    <section id="work" ref={ref} aria-labelledby="toolkit-heading" className="toolkit-section overflow-hidden">
+      <div className="v2-container toolkit-intro">
+        <div>
+          <h2 id="toolkit-heading">What I build with</h2>
+          <p>{toolkitIntro}</p>
         </div>
-      ) : (
-        <div className="edge-to-edge"><TechStackMarquee rows={marqueeRows} paused={paused || !active || exploring} /></div>
-      )}
-      <div className="toolkit-dock">
-        <span className="toolkit-dock-line" aria-hidden="true" />
-        <div className="toolkit-dock-controls">
+        <div className="toolkit-dock">
           {!reduced && (
             <button
               type="button"
               className="toolkit-dock-motion"
               aria-label={paused ? 'Play tools' : 'Pause tools'}
               title={paused ? 'Play tools' : 'Pause tools'}
-              aria-pressed={paused}
               onClick={() => setPaused(value => !value)}
             >
-              <span className="toolkit-equalizer" data-playing={!paused && active && !exploring} aria-hidden="true"><i /><i /><i /></span>
-              <span className="toolkit-motion-icon">{paused ? <Play size={14} /> : <Pause size={14} />}</span>
+              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
             </button>
           )}
           <button type="button" className="toolkit-dock-explore" aria-haspopup="dialog" onClick={() => setExploring(true)}>
-            <Layers3 size={18} /><span>Explore toolkit</span><span className="toolkit-dock-count">{TOOL_COUNT}</span><ArrowUpRight size={16} />
+            <span>Explore toolkit</span>
+            <span className="toolkit-dock-count">{TOOL_COUNT}</span>
+            <ArrowUpRight size={17} aria-hidden="true" />
           </button>
         </div>
-        <span className="toolkit-dock-line" aria-hidden="true" />
       </div>
+      {reduced ? (
+        // Reduced motion lists every tool instead of scrolling them past.
+        <div className="v2-container toolkit-library">
+          {marqueeRows.map(row => (
+            <div key={row.caption}>
+              <h3 className="toolkit-row-caption">{row.caption}</h3>
+              <div className="toolkit-grid">{row.items.map(tech => <TechStackItem key={tech.name} tech={tech} />)}</div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <TechStackMarquee rows={marqueeRows} paused={paused || !active || exploring} />
+      )}
       {exploring && <ToolkitExplorer onClose={() => setExploring(false)} />}
     </section>
   )

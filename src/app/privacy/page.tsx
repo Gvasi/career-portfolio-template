@@ -35,6 +35,7 @@ export default function PrivacyPage() {
     <section id="cookies">
       <h2>Optional cookies</h2>
       <p>Cookies and browser storage remember information on your device. With your permission, they measure visits and activity on this site. You can change your choice anytime.</p>
+      <p>Turning off interaction sounds in the footer saves that preference in this browser tab until you close it.</p>
       <PrivacyCookieChoices />
       <details className={styles.details}>
         <summary>Cookie details</summary>

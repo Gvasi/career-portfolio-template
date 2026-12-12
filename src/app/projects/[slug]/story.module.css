@@ -1,0 +1,85 @@
+.page {
+  --story-rule: #d7dfe2;
+  color: var(--v2-ink);
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.page :is(h1, h2), .next > span:last-child {
+  font: 400 clamp(2.3rem, 3.8vw, 3.45rem)/1.07 var(--v2-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.page h1 { font-size: clamp(3rem, 6.35vw, 6.4rem); margin-block: 20px; }
+.page h3, .decisions summary { font-size: clamp(1.05rem, 1.65vw, 1.25rem); font-weight: 500; line-height: 1.42; letter-spacing: -.02em; }
+.page p {
+  margin-top: 12px;
+  max-width: 62ch;
+  font-size: 1rem;
+  color: #38536a;
+  line-height: 1.75;
+}
+.page strong { font-weight: 600; }
+.page :is(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.opening, .close { background: var(--v2-paper); }
+.back, .actions a, .next > span:last-child {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+.back { color: var(--v2-teal); margin-top: 20px; font-size: .90625rem; font-weight: 500; }
+.intro, .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  padding-block: clamp(40px, 6vw, 86px);
+}
+.intro { padding-top: clamp(20px, 3vw, 40px); }
+.intro p { font-size: clamp(1.04rem, 1.6vw, 1.23rem); line-height: 1.66; }
+.art { width: 100%; }
+.reading { width: min(var(--v2-width), 1080px); margin-inline: auto; }
+.split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+.split + .split { border-top: 1px solid var(--story-rule); }
+.parts { display: grid; gap: 28px; }
+.parts li { display: flex; gap: clamp(12px, 2vw, 26px); }
+.parts li > span, .label { font-size: .875rem; font-weight: 500; color: var(--v2-teal); }
+.parts li > span { font-variant-numeric: tabular-nums; flex: none; padding-top: 3px; }
+.decisions details { border-bottom: 1px solid var(--story-rule); }
+.decisions summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding-block: 16px; cursor: pointer; list-style: none; }
+.decisions summary::-webkit-details-marker { display: none; }
+.decisions small { display: block; color: #38536a; font-weight: 400; font-size: .875rem; margin-top: 3px; letter-spacing: 0; }
+.decisions p { margin: 0 0 16px; }
+.decisions p:last-child { padding-bottom: 8px; }
+.page svg { flex: none; }
+.decisions svg { color: var(--v2-teal); }
+.decisions details[open] svg { transform: rotate(45deg); }
+.close { padding-block: clamp(44px, 6vw, 88px); }
+.close h2 { margin-top: 15px; max-width: 28ch; }
+.close h3 { margin-top: 24px; }
+.close p { max-width: 69ch; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 28px; }
+.actions a { font-size: .9375rem; font-weight: 500; color: var(--v2-teal); }
+.actions a:first-child { padding: 14px 22px; background: var(--v2-ink); color: #fff; border-radius: 100px; outline-color: var(--v2-teal); }
+.next { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px 32px; padding-block: clamp(36px, 5vw, 72px); }
+@media (min-width: 900px) {
+  .split > h2 { position: sticky; top: 135px; }
+}
+@media (max-width: 767px) {
+  .intro, .split { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .art { width: min(100%, 400px); justify-self: center; }
+  .back { margin-top: 10px; }
+  .page h1 { margin-block: 14px; }
+  .page p { line-height: 1.65; }
+}
+@media (hover: hover) {
+  .decisions summary:hover, .next:hover, .back:hover { color: var(--v2-teal); }
+  .actions a:first-child:hover { background: var(--v2-teal); }
+  .back:hover, .actions a:last-child:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page a, .decisions summary { transition: color .18s ease, background-color .18s ease; }
+  .page svg { transition: transform .24s var(--v2-ease); }
+  .next:hover svg, .actions a:hover svg { transform: translateX(4px); }
+  .back:hover svg { transform: translateX(-3px); }
+}

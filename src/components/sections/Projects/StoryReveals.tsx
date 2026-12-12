@@ -26,7 +26,7 @@ export function DecisionCard({ item }: { item: ProjectStory['decisions'][number]
       <button
         type="button"
         className={styles.revealAction}
-        aria-label={`${open ? 'Close reasoning' : 'Reveal why'}: ${item.title}`}
+        aria-label={`${open ? 'Back to the choice' : 'Reveal why'}: ${item.title}`}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}

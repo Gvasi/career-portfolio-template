@@ -1,0 +1,26 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #ffc071;
+  background: #191a22;
+  font: 500 23px var(--font-ui);
+  letter-spacing: -.025em;
+  fill: #f3f5ff;
+}
+.scene * { transition: none; }
+.scene[data-phase="2"] { color: #6ae1f6; }
+.metric { fill: currentColor; font: 500 46px var(--font-ui); letter-spacing: -.05em; }
+.axis { fill: #bdbfce; font: 400 21px var(--font-code); }
+.reference { font-weight: 400; }
+.context { font-size: 20px; font-weight: 400; fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-animate="true"] .draw { animation: trace .91s linear backwards; }
+  .scene[data-animate="true"] .flag { animation: flag .38s .48s var(--v2-ease) backwards; }
+  .scene[data-animate="true"] .reference { animation: settle .42s var(--v2-ease) backwards; }
+}
+@keyframes trace { from { clip-path: inset(-8% 100% -8% 0); } to { clip-path: inset(-8% -8% -8% 0); } }
+@keyframes flag { from { opacity: 0; transform: translateX(-6px); } }
+@keyframes settle { from { opacity: .16; } }

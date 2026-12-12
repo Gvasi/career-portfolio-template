@@ -18,7 +18,7 @@ export function ConnectionHeading({ topic, step }: ConnectionProps) {
   const transition = { duration: reduced ? 0 : .28, ease: noteEase }
   return <>
     <div className="contact-heading">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Let’s connect.</h1>
+      <h1>Let’s <em>connect.</em></h1>
       <span className="contact-mobile-mark" aria-hidden="true">
         <AnimatePresence initial={false} mode="sync">
           <motion.span key={`${key}-${step}`} initial={{ opacity: 0, y: reduced ? 0 : 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -3 }} transition={transition}>
@@ -27,7 +27,7 @@ export function ConnectionHeading({ topic, step }: ConnectionProps) {
         </AnimatePresence>
       </span>
     </div>
-    <p className="contact-intro contact-desktop-intro max-w-lg text-[0.9375rem] leading-7 text-slate-200">A role, a project, or a question you can’t quite leave alone. I’d like to hear what’s on your mind.</p>
+    <p className="contact-intro contact-desktop-intro max-w-lg text-[0.9375rem] leading-7 text-slate-200">Tell me about a role, a product idea or a task that’s taking up too much of your day.</p>
     <div className="contact-mobile-response">
       <p className="contact-intro contact-mobile-copy" aria-hidden="true">
         <AnimatePresence initial={false} mode="sync">
@@ -50,7 +50,6 @@ export default function ConnectionGraphic({ topic, mode, step }: ConnectionProps
     : detail
   const Icon = [MessageCircle, PenLine, Check][step]
   return <div className="hello-machine" data-step={step + 1}>
-    <div className="hello-machine-label"><span>THE HUMAN SIDE</span><span>0{step + 1} / 03</span></div>
     <div className="hello-note" aria-hidden="true">
       <span className="hello-note-back" />
       <span className="hello-note-back hello-note-back-second" />

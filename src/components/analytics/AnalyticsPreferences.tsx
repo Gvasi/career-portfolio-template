@@ -59,6 +59,23 @@ export function PrivacyCookieChoices() {
 export default function AnalyticsPreferences() {
   const path = usePathname()
   const [open, setOpen] = useState(true)
+  const panel = useRef<HTMLElement>(null)
+
+  // Keep the focused control visible even when the notice wraps or text is zoomed.
+  useEffect(() => {
+    const element = panel.current
+    if (!element) return
+    const root = document.documentElement
+    const measure = () => root.style.setProperty('--consent-height', `${element.offsetHeight}px`)
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    measure()
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--consent-height')
+    }
+  }, [open, path])
+
 
   useEffect(() => {
     const consent = readConsent()
@@ -95,7 +112,7 @@ export default function AnalyticsPreferences() {
 
   // Privacy provides its own preferences entry point.
   if (!open || path === '/privacy') return null
-  return <section className={styles.panel} data-analytics-panel data-automatic="true" aria-labelledby="analytics-heading" aria-describedby="analytics-description">
+  return <section ref={panel} className={styles.panel} data-analytics-panel data-automatic="true" aria-labelledby="analytics-heading" aria-describedby="analytics-description">
     <div className={styles.copy}>
       <h2 id="analytics-heading" className="sr-only">Cookies</h2>
       <p id="analytics-description">Optional third-party cookies help me understand site visits. <a href="/privacy#cookies">Privacy</a>.</p>

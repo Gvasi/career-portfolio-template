@@ -1,7 +1,9 @@
 'use client'
 
+import { horizontalTabTarget } from '@/lib/horizontalTabTarget'
+import { playSound } from '@/lib/sound'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowUpRight, Compass, GitBranch, Layers3 } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import Image from 'next/image'
 import type { ProjectCardData } from './projectTypes'
 import styles from './CaseStudy.module.css'
@@ -15,20 +17,16 @@ export default function ProjectViewer({ project, initialView = 0 }: { project: P
   const panelRef = useRef<HTMLDivElement>(null)
   const uid = useId()
   const story = project.story
-  const visit = project.links.find(link => link.type === 'demo')?.url
+  const visit = project.links.find(link => link.type === 'demo') ?? project.links.find(link => link.type === 'github')
+  const visitTitle = visit?.label ?? (visit?.type === 'github' ? project.title + ' on GitHub' : project.title)
   useEffect(() => { panelRef.current?.scrollTo({ top: 0 }) }, [view])
   const chooseTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let next = index
-    if (event.key === 'ArrowRight') next = (index + 1) % views.length
-    else if (event.key === 'ArrowLeft') next = (index + views.length - 1) % views.length
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = views.length - 1
-    else return
+    const next = horizontalTabTarget(event.key, index, views.length)
+    if (next === null) return
     event.preventDefault()
     setView(next)
     tabs.current[next]?.focus()
   }
-  const tabIcons = [<Compass key="overview" size={17}/>, <GitBranch key="decisions" size={17}/>, <Layers3 key="stack" size={17}/>]
   return (
     <div className={styles.viewer} data-status={project.status}>
       <header className={styles.header}>
@@ -37,13 +35,12 @@ export default function ProjectViewer({ project, initialView = 0 }: { project: P
           <div className={styles.identity}>
             <div className={styles.titleLine}>
               <h2 id="project-dialog-title">{project.title}</h2>
-              <span className={styles.projectStatus}><i aria-hidden="true"/>{project.statusLabel}</span>
+              <span className={styles.projectStatus}>{project.statusLabel}</span>
             </div>
             <p>{story.subtitle}</p>
           </div>
         </div>
         <div role="tablist" aria-label="Explore this project" className={styles.tabs}>
-          <span aria-hidden="true" className={styles.tabActive} style={{ transform: `translateX(${view * 100}%)` }}/>
           {views.map((label, i) => (
             <button
               key={label}
@@ -55,14 +52,14 @@ export default function ProjectViewer({ project, initialView = 0 }: { project: P
               aria-controls={`${uid}-panel`}
               tabIndex={view === i ? 0 : -1}
               onKeyDown={e => chooseTab(e, i)}
-              onClick={() => setView(i)}
+              onClick={() => { if (view !== i) playSound('select'); setView(i) }}
             >
-              <span className={styles.tabLabel}>{tabIcons[i]}<span>{label}</span></span>
+              {label}
             </button>
           ))}
         </div>
         {visit && (
-          <a className={`${styles.visit} dialog-icon-button`} href={visit} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title} (opens in a new tab)`}>
+          <a className={`${styles.visit} dialog-icon-button`} href={visit.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${visitTitle} (opens in a new tab)`} title={`Visit ${visitTitle} (opens in a new tab)`}>
             <ArrowUpRight size={20} strokeWidth={1.75} aria-hidden="true"/>
           </a>
         )}

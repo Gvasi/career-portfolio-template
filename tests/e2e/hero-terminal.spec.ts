@@ -7,7 +7,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 // Native animation timelines are separate, so visible transitions have their
 // own real-clock test below; fake time verifies the dwell/state contract only.
 const STORIES = ['business.py', 'signal.sql', 'ai.py', 'product.py', 'translator.ts']
-const OUTCOMES = ['better decisions.', 'clearer insights.', 'cleaner workflows.', 'clearer decisions.', 'shared clarity.']
 const INTERVAL = 4_000
 // The terminal's entrance delay before rotation becomes eligible. It starts at
 // hydration, which the fake clock cannot pin to a moment: a remote origin
@@ -66,7 +65,7 @@ async function openHero(page: Page, width = 1280, height = 800) {
   return terminal
 }
 
-test('stories advance every four seconds of eligible dwell, with the outcome paired', async ({ page }) => {
+test('stories advance every four seconds of eligible dwell, with the selected tab in sync', async ({ page }) => {
   const terminal = await openHero(page)
   await expect(terminal).toHaveAttribute('data-story', STORIES[0])
   for (let step = 1; step <= 5; step++) {
@@ -74,11 +73,11 @@ test('stories advance every four seconds of eligible dwell, with the outcome pai
     await expect(terminal).toHaveAttribute('data-story', STORIES[(step - 1) % 5])
     await advance(page, 100)
     await expect(terminal).toHaveAttribute('data-story', STORIES[step % 5])
-    await expect(page.locator('.sg-hero-outcome')).toHaveAttribute('data-outcome', OUTCOMES[step % 5])
+    await expect(terminal.getByRole('tab').nth(step % 5)).toHaveAttribute('aria-selected', 'true')
   }
 })
 
-test('visible filename, code and outcome follow a complete automatic rotation', async ({ page }) => {
+test('visible filename, code and tab follow a complete automatic rotation', async ({ page }) => {
   // Use the browser's real clock for both JS and native animation timelines.
   // Fast-forwarding performance.now() can put a native animation's startTime
   // ahead of document.timeline; resuming fake time does not remove that offset.
@@ -91,7 +90,7 @@ test('visible filename, code and outcome follow a complete automatic rotation', 
     await expect(terminal).toHaveAttribute('data-story', STORIES[index], { timeout: 7_000 })
     await expect(page.locator('.sg-refined-filename')).toContainText(STORIES[index])
     await expect(page.locator('.sg-typed-story')).toHaveAttribute('data-code-story', STORIES[index])
-    await expect(page.locator('.sg-hero-outcome')).toHaveAttribute('data-outcome', OUTCOMES[index])
+    await expect(terminal.getByRole('tab').nth(index)).toHaveAttribute('aria-selected', 'true')
   }
 })
 
@@ -112,7 +111,7 @@ test('hovering the body, title bar and tabs never pauses rotation', async ({ pag
 
 test('choosing a tab, including the selected one, restarts a single dwell', async ({ page }) => {
   const terminal = await openHero(page)
-  const data = page.getByRole('tab', { name: 'Data' })
+  const data = page.locator('#home').getByRole('tab', { name: 'Data' })
   await data.click()
   await expect(terminal).toHaveAttribute('data-story', 'signal.sql')
   await advance(page, 3_000)
@@ -136,7 +135,7 @@ test('the title-bar control pauses and resumes rotation', async ({ page }) => {
   await advance(page, INTERVAL * 2 + 500)
   await expect(terminal).toHaveAttribute('data-story', STORIES[0])
   // A tab click while paused changes the story but does not clear the explicit pause.
-  await page.getByRole('tab', { name: 'AI' }).click()
+  await page.locator('#home').getByRole('tab', { name: 'AI' }).click()
   await expect(terminal).toHaveAttribute('data-story', 'ai.py')
   await advance(page, INTERVAL * 2)
   await expect(terminal).toHaveAttribute('data-story', 'ai.py')
@@ -161,14 +160,14 @@ test('keyboard entry pauses until an explicit resume; arrows, Home and End still
   await advance(page, INTERVAL * 2 + 500)
   await expect(terminal).toHaveAttribute('data-story', STORIES[0])
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('tabpanel')).toBeFocused()
+  await expect(page.locator('#home').getByRole('tabpanel')).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('tab', { name: 'Business' })).toBeFocused()
+  await expect(page.locator('#home').getByRole('tab', { name: 'Business' })).toBeFocused()
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('tab', { name: 'Data' })).toBeFocused()
+  await expect(page.locator('#home').getByRole('tab', { name: 'Data' })).toBeFocused()
   await expect(terminal).toHaveAttribute('data-story', 'signal.sql')
   await page.keyboard.press('End')
-  await expect(page.getByRole('tab', { name: 'Bridge' })).toBeFocused()
+  await expect(page.locator('#home').getByRole('tab', { name: 'Teams' })).toBeFocused()
   await expect(terminal).toHaveAttribute('data-story', 'translator.ts')
   await page.keyboard.press('ArrowRight')
   await expect(terminal).toHaveAttribute('data-story', 'business.py')
@@ -180,7 +179,7 @@ test('keyboard entry pauses until an explicit resume; arrows, Home and End still
   await expect(terminal).toHaveAttribute('data-story', 'business.py')
   // Escape is not intercepted, and leaving the terminal keeps the pause.
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('tab', { name: 'Business' })).toBeFocused()
+  await expect(page.locator('#home').getByRole('tab', { name: 'Business' })).toBeFocused()
   await page.keyboard.press('Tab')
   expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.sg-refined-terminal')))).toBe(false)
   await expect(terminal).toHaveAttribute('data-playback', 'keyboard')
@@ -196,7 +195,7 @@ test('keyboard entry pauses until an explicit resume; arrows, Home and End still
   // Moving keyboard focus onto a tab pauses again.
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('tab', { name: 'Data' })).toBeFocused()
+  await expect(page.locator('#home').getByRole('tab', { name: 'Data' })).toBeFocused()
   await expect(terminal).toHaveAttribute('data-playback', 'keyboard')
 })
 
@@ -243,16 +242,16 @@ test('reduced motion shows whole stories at once, never cycles, and keeps every 
   await page.clock.pauseAt(new Date(Date.now() + 200))
   const terminal = page.locator('.sg-refined-terminal')
   await expect(terminal).toHaveAttribute('data-playback', 'reduced')
-  await expect(page.getByRole('button', { name: 'Automatic rotation disabled by motion preference' })).toBeDisabled()
+  await expect(terminal.locator('.sg-terminal-playback')).toBeDisabled()
   await expect(page.locator('.sg-typed-story')).toHaveAttribute('data-writing', 'false')
   await advance(page, INTERVAL * 3)
   await expect(terminal).toHaveAttribute('data-story', STORIES[0])
-  for (const [i, name] of ['Business', 'Data', 'AI', 'Product', 'Bridge'].entries()) {
-    await page.getByRole('tab', { name }).click()
+  for (const [i, name] of ['Business', 'Data', 'AI', 'Product', 'Teams'].entries()) {
+    await page.locator('#home').getByRole('tab', { name }).click()
     await expect(terminal).toHaveAttribute('data-story', STORIES[i])
     await expect(page.locator('.sg-typed-story')).toHaveAttribute('data-writing', 'false')
     await expect(page.locator('.sg-typed-story .sg-code-written').last()).not.toBeEmpty()
-    await expect(page.locator('.sg-hero-outcome')).toHaveAttribute('data-outcome', OUTCOMES[i])
+    await expect(terminal.getByRole('tab').nth(i)).toHaveAttribute('aria-selected', 'true')
     await advance(page, INTERVAL)
     await expect(terminal).toHaveAttribute('data-story', STORIES[i])
   }
@@ -265,9 +264,9 @@ for (const width of [320, 375, 428, 1280]) {
     await page.goto('/')
     const terminal = page.locator('.sg-refined-terminal')
     const sizes: string[] = []
-    for (const name of ['Business', 'Data', 'AI', 'Product', 'Bridge']) {
-      await page.getByRole('tab', { name }).click()
-      await expect(terminal).toHaveAttribute('data-story', STORIES[['Business', 'Data', 'AI', 'Product', 'Bridge'].indexOf(name)])
+    for (const name of ['Business', 'Data', 'AI', 'Product', 'Teams']) {
+      await page.locator('#home').getByRole('tab', { name }).click()
+      await expect(terminal).toHaveAttribute('data-story', STORIES[['Business', 'Data', 'AI', 'Product', 'Teams'].indexOf(name)])
       sizes.push(await terminal.evaluate(element => {
         const body = element.querySelector('.sg-refined-terminal-body')!
         const bar = element.querySelector('.sg-refined-terminal-bar')!.getBoundingClientRect()

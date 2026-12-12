@@ -20,7 +20,7 @@ export const site = {
   description: 'Product Analyst in Lisbon turning product questions into clear analyses, small automations and useful first versions.',
   /** Search keywords for the page metadata. */
   keywords: ['Product analytics', 'Data analysis', 'Automation', 'SQL', 'Python', 'Lisbon Portugal'],
-  location: { city: 'Lisbon', countryCode: 'PT', label: 'Lisbon, Portugal' },
+  location: { city: 'Lisbon', countryCode: 'PT', label: 'Lisbon, Portugal', timeZone: 'Europe/Lisbon' },
   /** Canonical public URL, without a trailing slash: metadataBase, sitemap, robots, structured data and the analytics origin gate. */
   url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://portfolio.example.com').replace(/\/$/, ''),
   /** Public reply address shown to visitors and used as the Reply-To of acknowledgements. Not the notification inbox (that is CONTACT_TO_EMAIL). */
@@ -28,7 +28,7 @@ export const site = {
   /** The two primary profiles: hero links, footer links and structured data. */
   github: 'https://github.com/your-handle',
   linkedin: 'https://www.linkedin.com/in/your-handle/',
-  /** Optional social profiles for the side rail and the phone menu (any of TikTok, Instagram, YouTube, X, Facebook); delete the ones you do not use. */
+  /** Optional social profiles for the footer and the phone menu (any of TikTok, Instagram, YouTube, X, Facebook); delete the ones you do not use. */
   socialRail: [
     { name: 'TikTok', href: 'https://www.tiktok.com/@your-handle' },
     { name: 'Instagram', href: 'https://www.instagram.com/your-handle/' },

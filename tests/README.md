@@ -8,6 +8,12 @@ tests/
   manual/    helpers that are never auto-run: a Redis smoke test, a Turnstile widget check, email previews, the wheel trace recorder
 ```
 
+## Portfolio interactions
+
+- `business-examples.spec.ts` checks one run, replay, keyboard, touch and the static reduced-motion outcome for each simulation.
+- `project-stories.spec.ts` checks shareable URLs, accessible project controls, the local booking example, gesture handling and the footer sound choice.
+- `contact-note-layout.spec.ts` uses a simulated browser date and an intercepted availability request. It checks hydration, responsive progress and the loading message.
+
 ## Commands
 
 | command | what it runs |
@@ -38,17 +44,15 @@ The [first-portfolio walkthrough](../docs/first-portfolio.md#3-make-two-small-ed
 
 Unit (`tests/unit`): the analytics consent policy and property allowlist; availability windows, slot generation and daylight-saving edges; the booking and contact routes end to end with mocked Google (idempotent retries, FreeBusy rejection, duration contract, acknowledgement emails); the notification recipient (a missing `CONTACT_TO_EMAIL` refuses instead of falling back, and no destination of the original site survives in `src/`); MIME encoding and email templates; Turnstile and rate-limit security gates; the local OAuth helper; request parsing; the collection gesture hook including the wheel accumulator.
 
-Browser (`tests/e2e`): the hero headline and terminal dwell with a paused page clock, plus a real-time full story cycle; the How I work chapters, their animations and the pause behaviour; the What moves me lens; the project reel (wheel policy with synthetic packets, rotation, keyboard, phone swipes, dialog, decision layout, responsive frame, tool discovery); the About journey, credentials carousel and phone wallet; the mobile menu; the privacy preferences; the contact page in its default state (direct email when booking is not configured) and with mocked availability, booking and email delivery; the contact note layout; the closing invitation's pre-hydration styling with JavaScript disabled, complete phrase-set transition, navigation/remount and reduced-motion geometry at 320, 375 and 1280 pixels.
-
-For a visual comparison of the closing invitation, set `CTA_ARTIFACT_DIR` to an absolute directory outside the repository when running `cta-behavior.spec.ts`. The reduced-motion cases save a settled screenshot and log geometry at each size. Real-time animation cases deliberately avoid mocking the page clock because CSS and browser animation timelines need to agree.
+Browser tests cover terminal playback, case studies, project rotation and navigation, touch and keyboard controls, simulations, interactive notes, credentials and contact. The unconfigured starter offers direct email. Tests for the configured form use fixtures.
 
 Every browser test that needs a configured service intercepts the API route with a fixture; the default-state test deliberately does not, so it proves what a visitor sees on an unconfigured server. No test contacts a real service.
 
-The default contact checks cover bare URLs and recognized intents at desktop and phone sizes, switching modes while capability is loading, and returning to booking after cached slots expire. Demo route tests exercise strict dates, the 62-day range and 180-day horizon, including DST boundaries. The closing invitation is checked when reduced motion changes during a visit and when it leaves the viewport.
+The default contact checks cover bare URLs and recognized intents at desktop and phone sizes, switching modes while capability is loading, and returning to booking after cached slots expire. Demo route tests exercise strict dates, the 62-day range and 180-day horizon, including DST boundaries.
 
 CI runs the full browser suite against a production build, then runs `contact-email-flow.spec.ts` and `contact-booking-flow.spec.ts` against a separate development server. This second step exercises the submission cases that intentionally skip in production; their API calls remain intercepted.
 
-Three timing-sensitive specs (`hero-terminal`, `how-i-work-pause`, `about-credentials`) wait for the actual state boundary (a fresh dwell, an observed intersection, a settled carousel) instead of assuming localhost timing, so they also pass on slower or remote origins.
+Three timing-sensitive specs (`hero-terminal`, `business-examples`, `about-credentials`) wait for the actual state boundary (a fresh dwell, an observed intersection, a settled carousel) instead of assuming localhost timing, so they also pass on slower or remote origins.
 
 ## Manual helpers (read their header comments first)
 

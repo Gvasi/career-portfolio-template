@@ -2,7 +2,7 @@ import { Mail, MessageCircle } from 'lucide-react'
 import { Instagram, Github, Linkedin } from '@/components/ui/brandIcons'
 import { site } from '@/config/site'
 
-/** The side rail and phone menu profiles come from the public site configuration. */
+/** The footer and phone menu profiles come from the public site configuration. */
 export const socialLinks = site.exampleContent ? [] : site.socialRail
 
 type IconName = 'TikTok' | 'Instagram' | 'YouTube' | 'X' | 'Facebook' | 'GitHub' | 'LinkedIn' | 'Email' | 'WhatsApp' | 'Chat'

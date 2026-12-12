@@ -27,9 +27,10 @@ Email placeholders use the reserved `example.com` domain. Social links use `your
 
 | file | content |
 |---|---|
-| `home.ts` | `hero` (greeting prefix, value sentence, secondary meta), `codeStories` (the five terminal stories with their paired outcome words — keep lines short, the terminal reserves the width of the widest story and the greeting reserves the widest outcome), `HOW_I_WORK_SECTIONS` and `HOW_I_WORK_SIDE_COPY` (six chapters; the `id` selects the animation file), `closingPhrases` (each secondary phrase's `k` becomes a `?intent=` value on the contact page) |
+| `home.ts` | `hero` for the introduction, `codeStories` for the terminal, `HOW_I_WORK` for simulations, `NOTES` for About, `invitation` for the contact routes |
 | `career.ts` | `milestones` (career chapters with their illustrations), `credentials` (title, short title, issuer shown as text or a logo you may reproduce, year, skills, status, verification link), `aboutIntro`, `journeyHeading`, `aboutCta` |
-| `projects.ts` | the project reel: title, short name, status, links, `artwork` (`site-preview` renders your screenshot on the laptop composition; `illustration` shows a full-bleed image) and the story told by the detail dialog (three map parts, decisions, tools). The analytics allowlist of project ids is derived from this file |
+| `projects.ts` | Project IDs, names, status, links, artwork, decisions and tools. Each ID becomes a shareable `/projects/<id>` page, a social preview and an analytics identifier. |
+| `illustrations.ts` | Editable sample data, control labels and spoken descriptions for the two example charts. Remove a project’s entry from `sampleModes` to use its static cover. |
 | `toolkit.tsx` | the tool catalogue with its marks, the two marquee rows, three explorer categories and plain-language tool descriptions |
 | `contact.ts` | the three topics, the progressive notes, the confirmation lines and the `?intent=` values that preselect a topic |
 
@@ -42,11 +43,10 @@ Story `map.kind` (`journey` / `workflow` / `questions`) and part `icon` names co
 | `images/profile/portrait-source.png` | your hero portrait (square works best) — keep the file name; `pnpm dev` or `pnpm build` regenerates `portrait-256 … 1200.webp` and the sharing-card portrait from it |
 | `images/profile/about-portrait.webp` | your About portrait (portrait orientation, about 768×836) |
 | `images/career/*.webp` | one landscape illustration or photograph per chapter (1280 px wide, about 3:2), referenced from `career.ts` |
-| `images/projects/portfolio-preview.png` | a 1280×800 screenshot of your own home page (shown on the laptop) |
+| `images/projects/portfolio-v2-desktop.png` and `portfolio-v2-mobile.png` | Your home page at 1265 × 791 and 375 × 750. The `site-preview` artwork also has an interactive booking example. |
 | `images/projects/research-dashboard.png`, `retention-signals.png` | your project covers (1448×1086, transparent background works best) |
 | `documents/sample-cv.pdf` | your CV; update `assets.cv` in `site.ts` if you rename it |
 | `images/favicon.webp`, `apple-touch-icon.png`, `src/app/favicon.ico` | your icons (256², 180², 32/16 px) |
-| `animations/how-i-work/<id>.json` + `<id>-poster.webp` | the six chapter animations (Lottie, 512×512) and their still frames; keep the file names or change them in `src/components/sections/HowIWork/SectionAccent.tsx` |
 | `src/assets/opengraph/portrait.png` | generated automatically from `portrait-source.png`; do not edit this derivative |
 
 See [ASSETS.md](../ASSETS.md) for what the bundled placeholders are and their terms.
@@ -55,14 +55,15 @@ See [ASSETS.md](../ASSETS.md) for what the bundled placeholders are and their te
 
 The starter keeps copy that is generic inside the components that render it. Change these if you want different words:
 
-- The four *What moves me* cards: `src/components/sections/WhatMovesMe/*.tsx` (copy and inline SVG art).
-- Section headings and eyebrows ("How I Think", "How I Work", "What I'm Building", "What I Build With"): in each section component under `src/components/sections/`.
+- Edit the three simulations in `src/components/sections/HowIWork/`. Keep numbers in `simulationModels.ts` and `TriageScene.tsx` consistent with the words in `HOW_I_WORK`, including the step descriptions used by assistive technology. The sample classifier uses fixed tags. It sends nothing to an AI service.
+- Edit the four About note layouts in `src/components/sections/WhatMovesMe/`. Their text and example details live in `NOTES`.
+- Section headings live in each section component under `src/components/sections/`. The contact links in `invitation` should match the intent keys in `src/content/contact.ts`.
 - Contact stage headings, success copy and the direct-email sentence: `src/app/contact/ContactClient.tsx`; booking wording: `src/app/contact/BookingPanel.tsx`.
 - Credential skill icons and one-line details: `src/components/sections/about/credentialFocus.ts` (a skill without an entry gets a compass icon and "Focus area").
 - Email wording: `src/lib/email/templates.ts`; Calendar event text: `src/lib/google/calendar.ts`; calendar attachments and notifications: `src/lib/google/delivery.ts`.
 - Privacy page text: `src/app/privacy/page.tsx`. Describe the services you actually enable, their account retention settings and a working contact address. The example is not a policy for every deployment. Ideas page placeholder: `src/app/blog/page.tsx`.
-- Colours, fonts and spacing: `src/app/globals.css` (palette variables) and `src/app/layout.tsx` (Poppins and Fira Code through `next/font`).
-- The social preview image layout: `src/app/opengraph-image.tsx`.
+- Colours, fonts and spacing: `src/app/globals.css` (palette variables) and `src/app/layout.tsx` (Newsreader, Poppins and Fira Code through `next/font`).
+- The shared social preview layout lives in `src/app/social-card.tsx`. Check the home and project previews after replacing the portrait and project questions.
 
 ## 5. Behaviour you may want to keep as it is
 
@@ -76,7 +77,7 @@ Run `pnpm check:content` before publishing your version. It exits with a checkli
 
 The project rotation and tool-discovery tests follow your configured titles, IDs, tools and toolkit categories, so the [worked project rename](first-portfolio.md#3-make-two-small-edits) needs no test edits. Other browser cases still check example-specific links or structure. Review those expectations when changing labels, IDs or whole sections; preserve rotation, keyboard, layout, motion and security checks. See [Tests](../tests/README.md#after-changing-the-example-content) before running the browser suite on your version.
 
-Set `site.exampleContent` to `false` only after replacing Alex’s story and profile URLs. This removes the fictional-example header/footer notes, displays your configured social profiles and allows search indexing when demo mode is also off. Example profiles stay hidden while fictional content is enabled, and the example portfolio project links to this template's source. Replace that project link with your own repository when adapting the project story. Remove `example: true` from each credential once it represents your own qualification, and add a real verification URL where available. The footer credit is optional; the MIT licence notice must stay with redistributed source.
+Set `site.exampleContent` to `false` only after replacing Alex’s story and profile URLs. This removes the demo labels, displays your configured social profiles and allows search indexing when demo mode is also off. While example or demo mode is active, crawlers can read the noindex directive and the sitemap stays empty. Example profiles stay hidden while fictional content is enabled, and the example portfolio project links to this template's source. Replace that project link with your own repository when adapting the project story. Remove `example: true` from each credential once it represents your own qualification, and add a real verification URL where available. The footer credit is optional; the MIT licence notice must stay with redistributed source.
 
 Also search the source for `Alex`, `Example`, `example.com`, `your-handle`, `Lisbon`, `Northwind`, `Harbourline` and `Porto`; every hit is a place that still refers to the fictional example.
 

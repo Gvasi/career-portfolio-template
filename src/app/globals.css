@@ -69,6 +69,7 @@
 
 /* Design System: Typography & Spacing Scale */
 html {
+  scroll-padding-bottom: var(--consent-height, 0px);
   font-size: calc(16px * var(--global-scale, 1));
   /* Fluid rem sizing */
   overflow-x: clip;
@@ -79,6 +80,13 @@ html {
 }
 
 :root {
+  --v2-display: var(--font-newsreader), Georgia, serif;
+  --v2-gutter: clamp(18px, 5vw, 64px);
+  --v2-width: min(1184px, calc(100% - 2 * var(--v2-gutter)));
+  --v2-paper: #faf9f6;
+  --v2-teal: #08796e;
+  --v2-ink: #06254a;
+  --v2-ease: cubic-bezier(.22, 1, .36, 1);
   /* Shared ink surface for focused tool notes and project experiences. */
   --surface-ink: linear-gradient(145deg, #17334f 0%, #102940 48%, #0c2239 100%);
   --surface-ink-secondary: #c9d6e2;
@@ -225,10 +233,6 @@ html {
   --section-gap-base: clamp(2rem, 6vw, 3rem);
   --section-gap-fluid: calc(var(--section-gap-base) * var(--global-scale));
   --section-padding: calc(clamp(3rem, 5vw, 5.5rem) * var(--global-scale));
-
-  /* Diagram sizing for HowIWork - responsive to viewport height */
-  --diagram-size: 600px;
-  --diagram-panel-height: 640px;
 
   /* Legacy */
   --cta-gap: var(--space-lg);
@@ -573,6 +577,28 @@ footer {
   contain: layout paint;
 }
 
+/* The home sections set their own rhythm. Keep hash links below the sticky navigation. */
+.v2-container {
+  width: var(--v2-width);
+  margin-inline: auto;
+}
+
+.home-page {
+  background: var(--v2-paper);
+  color: var(--v2-ink);
+}
+
+.home-projects {
+  background: #fff;
+  border-top: 1px solid #e4e9e9;
+}
+
+:where(main, main section, main h2)[id] {
+  scroll-margin-block-start: calc(76px + env(safe-area-inset-top, 0px));
+}
+
+::selection { color: #042348; background: #afeadd; }
+
 .section-stack {
   display: flex;
   flex-direction: column;
@@ -607,55 +633,6 @@ footer {
    See --fluid-h1, --fluid-h2, etc. for responsive sizing
    This eliminates the need for breakpoint-based !important overrides */
 
-/* Custom Animations for How I Work */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes popIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-slide-in-left {
-  animation: slideInLeft 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
-
-.animate-slide-in-right {
-  animation: slideInRight 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
-
-.animate-pop-in {
-  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
 /* ===== Viewport Height Responsive Scaling ===== */
 /* For constrained viewport heights (14" laptops at 125-150% scaling) */
 
@@ -663,8 +640,6 @@ footer {
 @media (max-height: 850px) {
   :root {
     --section-padding: calc(clamp(2rem, 4vw, 4rem) * var(--global-scale));
-    --diagram-size: 520px;
-    --diagram-panel-height: 560px;
   }
 
   .section-shell {
@@ -676,8 +651,6 @@ footer {
 @media (max-height: 700px) {
   :root {
     --section-padding: calc(clamp(1.5rem, 3vw, 3rem) * var(--global-scale));
-    --diagram-size: 450px;
-    --diagram-panel-height: 480px;
   }
 
   .section-shell {
@@ -729,7 +702,7 @@ header[class*="sticky"] {
 .contact-page :is(button, a):focus-visible { outline: 2px solid var(--c-teal-ink); outline-offset: 4px; }
 
 @media(prefers-reduced-motion:reduce) {
-  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-property:none !important; }
 }
 
 /* Motion scroll measurements use the document as their positioned container. */

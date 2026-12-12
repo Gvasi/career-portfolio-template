@@ -14,6 +14,8 @@ import { BrandIcon, TextMark } from '@/components/sections/TechStack/TechIcons'
 // follow each owner's brand guidelines and do not use them to imply
 // endorsement. Tools without a verified mark use a neutral `TextMark`.
 
+export const toolkitIntro = 'I use SQL to trace where people drop out of a product, then test a change and check the same numbers again.'
+
 export interface TechItem {
   name: string
   image?: string
@@ -114,12 +116,12 @@ export interface TechRow {
 // The home highlights and the explorer categories are separate editorial choices.
 export const marqueeRows: TechRow[] = [
   {
-    caption: 'DATA, DECISIONS & AUTOMATION',
+    caption: 'Data and automation',
     items: pickRow(['Power BI', 'SQL', 'PostgreSQL', 'Google Analytics', 'PostHog', 'Python', 'n8n', 'Power Automate', 'Jira', 'Microsoft 365']),
     ariaLabel: 'Data, decisions and automation tools, scrolling right to left',
   },
   {
-    caption: 'AI, APPS & INFRASTRUCTURE',
+    caption: 'AI and product development',
     items: pickRow(['OpenAI', 'Next.js', 'React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Framer Motion', 'Docker', 'GitHub', 'Vercel']),
     reverse: true,
     ariaLabel: 'AI, application and infrastructure tools, scrolling left to right',
@@ -137,24 +139,24 @@ export const TOOL_INDEX_LABEL = `TOOLKIT / INDEX_${TOOL_COUNT}`
 
 /** Plain-language introductions to the tools in the catalogue. */
 export const toolNotes: Record<string, string> = {
-  'Framer Motion': 'Adds movement to React interfaces. Transitions help show what changed when someone opens a panel, changes a selection or moves to the next step.',
-  'Power BI': 'Turns data into reports people can explore. Filters and charts help readers move from the overall picture to the details without requesting another report.',
-  'SQL': 'A language for asking questions of a database. It finds, combines and summarises records, turning stored information into answers that can be checked and reused.',
-  'PostgreSQL': 'A database for keeping related records organised. Rules and reliable updates help keep information consistent, even when several people change it at once.',
-  'Google Analytics': 'Shows how people find and use a website. It connects traffic sources with visits and actions, helping explain which channels bring interested visitors.',
-  'PostHog': 'Shows how people move through a product. Tracking actions and the steps between them helps reveal which parts work and where people get stuck.',
-  'Jira': 'Keeps planned work and problems in one place. Owners, priorities and progress give a team a shared view of what needs attention and who is handling it.',
-  'Microsoft 365': 'Brings Excel, Teams, SharePoint and other work tools together. Shared files let people discuss and edit the same information without emailing different versions around.',
-  'Python': 'A programming language for data, automation and more. Its libraries help read files, work with numbers and connect services, turning repeated tasks into reusable code.',
-  'n8n': 'Connects apps through visual workflows. Each step can receive data, apply a rule or trigger another service, letting information move between tools with fewer manual handovers.',
-  'Power Automate': 'Automates routine work between business tools, including Microsoft 365. Files, messages or requests can start a workflow, with rules and approvals guiding the next steps.',
-  'OpenAI': 'Provides AI tools and models for text, images and code. They can explain, draft and organise material, using instructions and context to shape the response.',
-  'Next.js': 'A framework for building websites with React. Pages and server features live together, connecting what people see with the work happening behind the scenes.',
-  'React': 'Builds interactive screens from reusable parts. It keeps the display in step with user choices, handling forms, menus and views that change during a visit.',
-  'TypeScript': 'Adds type checks to JavaScript, describing the data code expects. It catches many mismatches while writing code and makes connected parts easier to understand.',
-  'Node.js': 'Runs JavaScript outside the browser, often on a server. Apps can handle requests, work with databases and connect services in the same language as their interface.',
-  'Tailwind CSS': 'Provides styling classes for building interfaces. Shared colours, spacing and layout rules help keep pages consistent while adapting them to phones and larger screens.',
-  'Docker': 'Packages software with what it needs to run. These containers keep the setup consistent across computers, reducing problems caused by differences between local and server environments.',
-  'GitHub': 'Keeps code and its change history together. Reviews, issue discussions and automatic checks help people understand proposed updates and work on them before release.',
-  'Vercel': 'Builds and hosts websites from a code repository. Preview links make changes easy to review, while the platform handles much of the routine hosting work.',
+  'Framer Motion': 'When you switch projects, a short slide can help you follow the change. The title still works with motion turned off.',
+  'Power BI': 'Did the Monday queue build up over the weekend? I’d chart new requests and replies by hour, starting on Friday.',
+  'SQL': 'Where do new users stop? I’d count how many people open, edit and finish a task in their first week.',
+  'PostgreSQL': 'A ticket can have several replies. Storing each reply against the original ticket keeps the whole conversation together.',
+  'Google Analytics': 'Among visitors who opt in, what share send a message? I’d compare visits from search with visits from shared links.',
+  'PostHog': 'If fewer people finish a task after a redesign, I’d check how many open the editor and how many click Save.',
+  'Jira': 'A useful bug report gives the next person a starting point. I’d include the steps, the expected result and what happened.',
+  'Microsoft 365': 'Who promised to call back? A shared Excel sheet in Teams could list the person responsible and the time agreed.',
+  'Python': 'Before updating a chart, I’d check the daily files for missing dates and repeated ticket numbers.',
+  'n8n': 'A billing question could go straight to the accounts team with a link back to the original conversation.',
+  'Power Automate': 'If a request still has no owner at shift change, the incoming team could get a reminder in Teams.',
+  'OpenAI': 'Would an urgent request slip through? I’d ask a model to rank fictional tickets by urgency and check its choices.',
+  'Next.js': 'When booking is enabled, the server checks that a time is still free before adding the meeting to the calendar.',
+  'React': 'Pick a different tool here. The description updates without taking you away from the list.',
+  'TypeScript': 'A chart needs both a date and a ticket count. TypeScript can flag code that supplies only the count.',
+  'Node.js': 'A contact form can pass a message to the server, where the email account details stay private.',
+  'Tailwind CSS': 'On a wide screen, the calendar and available times fit side by side. On a phone, each gets its own step.',
+  'Docker': 'A new teammate could run the reporting script with the same version of Python and the same libraries as everyone else.',
+  'GitHub': 'Which update changed the way we count replies? I’d compare versions of the query to find the change.',
+  'Vercel': 'A preview link lets the support team try a revised form on their phones before customers see it.',
 }
