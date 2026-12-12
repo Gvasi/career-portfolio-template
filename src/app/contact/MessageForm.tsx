@@ -21,7 +21,7 @@ interface MessageFormProps {
   /** The page owns the bot check handle; the widget renders inside the form it protects. */
   botCheck: RefObject<BotCheckHandle | null>
   /** Present while confirming a booking: the chosen slot and the way back to the calendar. */
-  bookingSummary?: { shortDate: string; longDate: string; time: string; details: string; onChangeTime: () => void }
+  bookingSummary?: { shortDate: string; longDate: string; time: string; details: string; check: string | null; onChangeTime: () => void }
 }
 
 /** The details form shared by both lanes: booking confirmation (with the chosen slot) and the email message. */
@@ -30,10 +30,11 @@ export default function MessageForm({ mode, values, onFieldChange, website, onWe
   return (
     <form className="contact-form mt-4 space-y-4" onFocusCapture={onFocusCapture} onSubmit={onSubmit}>
       {booking && bookingSummary && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-100 bg-teal-50/60 p-3 text-sm leading-6 text-[#06254A]">
-          <div className="min-w-0">
+        <div className={`flex items-center justify-between gap-2 rounded-xl border border-teal-100 bg-teal-50/60 p-3 text-sm leading-6 text-[#06254A] ${bookingSummary.check ? 'max-sm:flex-col max-sm:items-start' : ''}`}>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p><span className="sm:hidden">{bookingSummary.shortDate}</span><span className="hidden sm:inline">{bookingSummary.longDate}</span> · {bookingSummary.time}</p>
             <p className="text-slate-600">{bookingSummary.details}</p>
+            <p role="status" className="font-medium">{bookingSummary.check}</p>
           </div>
           <button
             type="button"
@@ -43,7 +44,7 @@ export default function MessageForm({ mode, values, onFieldChange, website, onWe
             disabled={submitting}
             onClick={bookingSummary.onChangeTime}
           >
-            <ArrowLeft size={16} /><span className="hidden sm:inline">Change time</span>
+            <ArrowLeft size={16} /><span className={bookingSummary.check ? '' : 'hidden sm:inline'}>Change time</span>
           </button>
         </div>
       )}
@@ -74,11 +75,11 @@ export default function MessageForm({ mode, values, onFieldChange, website, onWe
       <div className="hidden" aria-hidden="true">
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={event => onWebsiteChange(event.target.value)} /></label>
       </div>
-      <p className="text-xs leading-5 text-slate-500">I’ll use your details to reply{booking ? ' and arrange our call' : ''}. No mailing list, no follow-up funnel.</p>
+      <p className="text-xs leading-5 text-slate-500">I’ll use your details to reply{booking ? ' and arrange our call' : ''}. No mailing list, no follow-up funnel.{' '}<a href="/privacy" className="font-medium text-[#086d62] underline underline-offset-2" target="_blank" rel="noopener noreferrer" aria-label="Privacy (opens in a new tab)">Privacy</a></p>
       <BotCheck key={mode} ref={botCheck} action={booking ? 'booking' : 'contact'} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs text-slate-500">{booking ? 'Step 2 of 2 · Introduce yourself' : 'A conversation starts here.'}</span>
-        <button type="submit" className={primaryButtonClass} disabled={submitting}>
+        <button type="submit" className={primaryButtonClass} disabled={submitting || !!bookingSummary?.check}>
           {submitting
             ? <><Loader2 size={16} className="animate-spin motion-reduce:animate-none" />{booking ? 'Booking…' : 'Sending…'}</>
             : <>{booking ? 'Confirm intro' : 'Send message'}<ArrowRight size={16} /></>}

@@ -117,8 +117,8 @@
 .menuContact { display:flex; align-items:center; justify-content:space-between; gap:20px; min-height:52px; padding:12px 20px; border-radius:14px; background:#087f76; color:#fff; font-size:15px; font-weight:500; border:1px solid #b6ead420; transition:background .3s,transform .3s var(--frame-ease); }
 .eyebrow { display:block; color:var(--frame-muted); font-size:13px; font-weight:400; letter-spacing:.025em; }
 .menuSocials { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-top:24px; }
-.menuSocials nav { display:flex; align-items:center; gap:3px; }
-.menuSocials a { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; color:#cedce6; transition:background .25s,color .25s,transform .4s var(--frame-ease); }
+.menuSocials nav { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+.menuSocials a { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding-inline:10px; min-height:44px; font-size:14px; border-radius:12px; color:#cedce6; transition:background .25s,color .25s,transform .4s var(--frame-ease); }
 .menuSocials svg { width:19px; height:19px; }
 
 .footer { position:relative; background:var(--frame-navy); padding:0 0 env(safe-area-inset-bottom,0px); }
@@ -138,7 +138,10 @@
 .chatLabel { color:#a4bbcd; font-size:12px; }
 .footerProfiles a { width:138px; }
 .footerProfiles a > svg:last-child { margin-left:auto; }
-.footerSocials { display:flex; align-items:center; gap:3px; margin:0 0 16px -10px; }
+.footerLinks { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; padding-bottom:14px; }
+.footerStories { display:flex; align-items:center; flex-wrap:wrap; gap:0 clamp(14px,2.4vw,28px); }
+.footerStories a { display:inline-flex; align-items:center; min-height:44px; font-size:13px; color:#d5e0ea; text-underline-offset:5px; }
+.footerSocials { display:flex; align-items:center; gap:3px; margin-inline:-10px; }
 .footerSocials a { display:grid; place-items:center; width:44px; height:44px; color:#bed1df; }
 .footerSocials svg { width:18px; height:18px; transition:transform .2s var(--frame-ease); }
 .footerBase { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; border-top:1px solid var(--frame-edge); padding-top:8px; }
@@ -161,6 +164,7 @@
   .menuNavLink:hover .menuNavEnd > svg { transform:translate(2px,-2px); }
   .menuContact:hover { background:#0a9184; }
   .menuContact:hover > svg { transform:translateX(3px); }
+  .footerStories a:hover { text-decoration:underline; color:#8be0d1; }
   .menuSocials a:hover { background:#ffffff0d; color:#8be0d1; transform:translateY(-2px); }
   .footer :is(a,button):hover { color:#8be0d1; }
   .footerIdentity:hover .monogram { color:#fff; }

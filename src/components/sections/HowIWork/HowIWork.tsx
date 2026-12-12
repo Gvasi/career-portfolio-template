@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
-import { ChartNoAxesCombined, MessagesSquare, Pause, Play, RotateCcw, UsersRound } from 'lucide-react'
+import Link from '@/components/layout/IntentLink'
+import { ArrowUpRight, ChartNoAxesCombined, MessagesSquare, Pause, Play, RotateCcw, UsersRound } from 'lucide-react'
 import { useMotionActivity } from '@/hooks/useMotionActivity'
 import { horizontalTabTarget } from '@/lib/horizontalTabTarget'
 import { playSound } from '@/lib/sound'
@@ -114,7 +115,10 @@ export default function HowIWork() {
               </button>
             ))}
           </div>
-          <span>Simulations with fictional data</span>
+          <div className={styles.context}>
+            <span>Simulations with fictional data</span>
+            <Link href="/case-studies/data-alerts">BI case study <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </div>
         </div>
         <Simulation key={selected} selected={selected} panelId={id + '-panel'} labelledBy={id + '-tab-' + selected} />
       </div>

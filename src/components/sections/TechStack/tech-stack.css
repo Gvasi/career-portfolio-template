@@ -113,7 +113,7 @@
 .toolkit-dialog .dialog-close { position:absolute; right:16px; margin:0; }
 .toolkit-explorer-heading,.toolkit-explorer-bar,.toolkit-explorer-footer { flex-shrink:0; }
 .toolkit-explorer-heading { padding:24px 76px 20px 32px; }
-.toolkit-explorer-heading h2 { margin:0; font-size:30px; font-weight:600; letter-spacing:-.03em; }
+.toolkit-explorer-heading h2 { margin:0; font:400 2.25rem/1.1 var(--v2-display); letter-spacing:-.03em; }
 .toolkit-explorer-bar { padding:0 32px 24px; }
 .toolkit-categories { display:flex; width:fit-content; gap:4px; padding:4px; border:1px solid #d9e6e9; border-radius:14px; background:#f1f5f6; }
 .toolkit-categories button { position:relative; display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; font-size:13px; font-weight:500; color:#486679; border-radius:10px; cursor:pointer; white-space:nowrap; transition:background .2s,color .2s; }

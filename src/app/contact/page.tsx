@@ -1,3 +1,4 @@
+import { openGraphSite, twitterSite } from '@/app/siteMetadata'
 import { site, SITE_URL } from '@/config/site'
 import type { Metadata } from 'next'
 import ContactClient from './ContactClient'
@@ -8,12 +9,14 @@ export const metadata: Metadata = {
   title: 'Contact',
   description,
   openGraph: {
+    ...openGraphSite,
     title: `Contact ${site.name} — Let's Connect`,
     description,
     type: 'website',
     url: `${SITE_URL}/contact`,
   },
   twitter: {
+    ...twitterSite,
     card: 'summary_large_image',
     title: `Contact ${site.name}`,
     description,

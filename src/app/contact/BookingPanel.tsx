@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore, type CSSProperties, type RefObject } from 'react'
+import { useId, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react'
 import { primaryButtonClass, secondaryButtonClass } from './contactStyles'
 
@@ -53,10 +53,37 @@ export default function BookingPanel({
 }: BookingPanelProps) {
   const local = useSyncExternalStore(subscribe, browserCalendar, serverCalendar)
   const monthTitle = local ? currentMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Calendar'
-  const shiftMonth = (months: number) => onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + months, 1))
+  const [focusedDay, setFocusedDay] = useState<number | null>(null)
+  const keyboardHelp = useId()
+  const shiftMonth = (months: number) => {
+    setFocusedDay(null)
+    onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + months, 1))
+  }
   const dayLabel = (day: number) => new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day)
     .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-  const noDaysThisMonth = local && !isLoadingSlots && !daysInMonth.some(day => day !== null && isDateAvailable(day))
+  const availableDays = local && !isLoadingSlots
+    ? daysInMonth.filter((day): day is number => day !== null && isDateAvailable(day))
+    : []
+  const noDaysThisMonth = local && !isLoadingSlots && !availableDays.length
+  // Only one date is in the Tab order. Arrows explore dates without selecting them.
+  const tabDay = [focusedDay, selectedDate?.getDate(), availableDays[0]]
+    .find(day => day != null && availableDays.includes(day))
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, day: number) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const index = availableDays.indexOf(day)
+    let target: number | undefined
+    switch (event.key) {
+      case 'ArrowRight': target = availableDays[index + 1]; break
+      case 'ArrowLeft': target = availableDays[index - 1]; break
+      case 'ArrowDown': target = availableDays.find(d => d >= day + 7) ?? availableDays.at(-1); break
+      case 'ArrowUp': target = availableDays.findLast(d => d <= day - 7) ?? availableDays[0]; break
+      case 'Home': target = availableDays[0]; break
+      case 'End': target = availableDays.at(-1); break
+      default: return
+    }
+    event.preventDefault()
+    if (target) event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[data-day="' + target + '"]')?.focus()
+  }
 
   return (
     <>
@@ -101,7 +128,9 @@ export default function BookingPanel({
                 <ChevronRight size={20} />
               </button>
             </div>
-            <div className="contact-calendar-days grid grid-cols-7 text-center" aria-busy={isLoadingSlots}>
+            <p className="sr-only" id={keyboardHelp}>Use the arrow keys to move between available days. Press Enter to choose one.</p>
+            <div className="contact-calendar-days grid grid-cols-7 text-center" aria-busy={isLoadingSlots}
+              role="group" aria-label={'Available dates in ' + monthTitle} aria-describedby={keyboardHelp}>
               {WEEKDAY_INITIALS.map((day, index) => <span key={index} aria-hidden="true" className="py-2 text-xs font-medium text-slate-500">{day}</span>)}
               {(local ? daysInMonth : placeholderDays).map((day, index) => {
                 if (day === null) return <span key={`empty-${index}`} className="min-h-11" />
@@ -111,10 +140,14 @@ export default function BookingPanel({
                     type="button"
                     key={day}
                     ref={selected ? dateButtonRef : undefined}
-                    disabled={isLoadingSlots || !isDateAvailable(day)}
+                    disabled={!availableDays.includes(day)}
+                    data-day={day}
+                    tabIndex={day === tabDay ? 0 : -1}
+                    onFocus={() => setFocusedDay(day)}
+                    onKeyDown={event => moveFocus(event, day)}
                     aria-label={dayLabel(day)}
                     aria-pressed={selected}
-                    onClick={() => onDateSelect(day)}
+                    onClick={() => { setFocusedDay(day); onDateSelect(day) }}
                     className={`mx-auto flex min-h-11 w-full max-w-11 items-center justify-center rounded-full text-sm transition disabled:text-slate-300 ${selected ? 'bg-[#06254A] font-semibold text-white' : 'font-medium text-[#086d62] enabled:hover:bg-teal-50'}`}
                   >
                     {day}
@@ -132,12 +165,16 @@ export default function BookingPanel({
             <button type="button" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#086d62] sm:hidden" onClick={onShowDates}><ArrowLeft size={16} />Change date</button>
             <p ref={timeHeadingRef} tabIndex={-1} className="mb-1 text-sm font-medium text-[#06254A] focus:outline-none">{selectedDateLabel}</p>
             <p className="mb-3 break-words text-xs leading-5 text-slate-500" data-visitor-timezone={timeZone}>{visitorZoneLabel}</p>
+            <p role="status" className="sr-only">
+              {selectedDate && !isLoadingSlots && `${availableTimes.length} ${availableTimes.length === 1 ? 'time' : 'times'} available for ${selectedDateLabel}.`}
+            </p>
             <div key={selectedDate?.toISOString()} className="contact-times grid max-h-60 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-1">
               {availableTimes.map((time, index) => (
                 <button
-                  style={{ '--slot-delay': `${index * 65}ms` } as CSSProperties}
+                  style={{ '--slot-delay': `${Math.min(index, 5) * 18}ms` } as CSSProperties}
                   type="button"
                   key={time}
+                  disabled={isLoadingSlots}
                   aria-pressed={selectedTime === time}
                   onClick={() => onTimeSelect(time)}
                   className={`min-h-11 rounded-xl border px-2 py-2 text-sm font-medium transition ${selectedTime === time ? 'border-[#118578] bg-[#edfaf7] text-[#086d62]' : 'border-slate-200 text-[#06254A] hover:border-[#118578]'}`}

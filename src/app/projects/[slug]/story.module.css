@@ -37,6 +37,7 @@
 }
 .intro { padding-top: clamp(20px, 3vw, 40px); }
 .intro p { font-size: clamp(1.04rem, 1.6vw, 1.23rem); line-height: 1.66; }
+.intro .subtitle { margin-top: 0; color: var(--v2-ink); font-size: clamp(1.09rem, 1.65vw, 1.375rem); font-weight: 500; letter-spacing: -.025em; line-height: 1.4; text-wrap: pretty; }
 .art { width: 100%; }
 .reading { width: min(var(--v2-width), 1080px); margin-inline: auto; }
 .split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }

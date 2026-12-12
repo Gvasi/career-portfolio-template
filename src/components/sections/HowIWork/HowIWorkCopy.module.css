@@ -18,9 +18,28 @@
   gap: 20px;
   border-bottom: 1px solid var(--rule);
 }
-.header > span {
-  font-size: .8125rem;
+.context {
+  display: flex;
+  align-items: center;
+  gap: 24px;
   color: var(--secondary);
+  font-size: .8125rem;
+}
+.context a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--mint);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+.context a:is(:hover, :focus-visible) { text-decoration: underline; }
+.context a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (min-width: 768px) and (max-width: 1090px) {
+  .context { flex-direction: column; align-items: end; gap: 0; font-size: .76rem; }
+  .context a { margin-top: -6px; }
 }
 .tabs { gap: clamp(24px, 4.5vw, 64px); }
 .tabs button {
@@ -126,7 +145,7 @@
 @media (max-width: 767px) {
   .work { scroll-margin-top: 64px; padding-block: 17px 30px; }
   .header { flex-direction: column-reverse; gap: 6px; align-items: start; }
-  .header > span { font-size: .75rem; }
+  .context { width: 100%; gap: 8px; justify-content: space-between; font-size: clamp(.69rem, 3.1vw, .8rem); }
   .tabs { gap: 0; justify-content: space-between; width: 100%; }
   .tabs button { min-width: 44px; min-height: 48px; font-size: clamp(.78125rem, 3.42vw, .9375rem); letter-spacing: -.025em; }
   .tabs button svg { display: none; }

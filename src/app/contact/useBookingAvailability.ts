@@ -26,18 +26,20 @@ export function useBookingAvailability() {
   const [isLoadingSlots, setIsLoadingSlots] = useState(true)
 
   // Reset stale errors and show cached slots immediately when entering a month.
-  const seedMonth = useCallback((month: Date) => {
+  const seedMonth = useCallback((month: Date, keepSummary = false) => {
     const zone = visitorZone()
     const cached = cachedAvailability(availabilityUrl(month, zone))
     setTimeZone(zone)
     setAvailabilityError(null)
-    setAvailability(cached ?? null)
+    // On the details step keep the duration visible while the same month refreshes.
+    // Submission stays blocked until we can confirm the selected time is still offered.
+    setAvailability(previous => cached ?? (keepSummary ? previous : null))
     setIsLoadingSlots(!cached)
     return cached
   }, [])
 
-  const prime = useCallback(() => {
-    const cached = seedMonth(currentMonth)
+  const prime = useCallback((keepSummary: boolean) => {
+    const cached = seedMonth(currentMonth, keepSummary)
     if (!cached) setAvailabilityVersion(version => version + 1)
   }, [currentMonth, seedMonth])
 

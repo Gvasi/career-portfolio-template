@@ -63,14 +63,6 @@ export function PeopleIllustration({ step }: { step: number }) {
   return <NoteSheet title={event} detail={day} rows={rows[step]} />
 }
 
-export function BookingIllustration({ step }: { step: number }) {
-  const { event, day, times } = NOTES.build
-  const [first, next] = times
-  const rows: Row[][] = [
-    [[first, 'Open'], [next, 'Open']],
-    [[first, 'Selected', 'focus'], [next, 'Open']],
-    [[first, 'Taken', 'flag'], [next, 'Open']],
-    [[first, 'Taken'], [next, 'Booked', 'focus']],
-  ]
-  return <NoteSheet title={event} detail={day} rows={rows[step]} />
+export function PilotIllustration({ step }: { step: number }) {
+  return <NoteSheet {...NOTES.build.pilot[step]} />
 }

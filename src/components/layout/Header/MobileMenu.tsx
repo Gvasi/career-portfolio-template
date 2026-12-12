@@ -5,7 +5,7 @@ import { NAV_LINKS } from './navigation'
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import HamburgerIcon from '../../ui/HamburgerIcon'
-import { SocialIcon, socialLinks } from '../SocialLinks'
+import { SocialIcon, professionalLinks } from '../SocialLinks'
 import styles from '../SiteFrame.module.css'
 import { site } from '@/config/site'
 
@@ -82,7 +82,18 @@ export default function MobileMenu({ isOpen, onClose, pathname }: MobileMenuProp
         </motion.div>)}
       </nav>
       <Link href="/contact" onClick={onClose} className={styles.menuContact}>Let’s connect<ArrowRight size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
-      {socialLinks.length > 0 && <div className={styles.menuSocials}><span className={styles.eyebrow}>Elsewhere</span><nav aria-label="Social profiles">{socialLinks.map(link => <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name + ' (opens in a new tab)'}><SocialIcon name={link.name} /></a>)}</nav></div>}
+      {professionalLinks.length > 0 && (
+        <div className={styles.menuSocials}>
+          <span className={styles.eyebrow}>Elsewhere</span>
+          <nav aria-label="Professional profiles">
+            {professionalLinks.map(link => (
+              <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name + " (opens in a new tab)"}>
+                <SocialIcon name={link.name} />{link.name}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
     </div>
     </div>
   </motion.dialog>

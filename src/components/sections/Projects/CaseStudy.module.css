@@ -92,7 +92,7 @@
 }
 
 .overviewIntro { margin-bottom: 18px; }
-.overviewIntro h3, .decisionHeading h3, .frontFace h4, .learningPanel h4 {
+.overviewIntro h3, .decisionHeading h3, .reason h4, .learningPanel h4 {
   font-family: var(--v2-display, Georgia, serif);
   font-size: 1.875rem;
   font-weight: 400;
@@ -152,63 +152,20 @@
   border-radius: 14px;
 }
 
-.decisionShell[data-open="true"] { border-color: var(--v2-teal); }
 .decisionQuestion {
-  display: flex;
-  align-items: center;
-  flex: none;
-  min-height: 48px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--project-rule);
-}
-
-.decisionQuestion p { font-size: .875rem; line-height: 1.55; color: var(--project-text); }
-.faces { display: grid; flex: 1; min-width: 0; min-height: min-content; }
-.frontFace, .backFace {
-  display: flex;
-  grid-area: 1 / 1;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-
-.frontFace { min-height: 118px; }
-.frontFace h4 { max-width: 20ch; font-size: 1.75rem; }
-.backFace p { font-size: .875rem; line-height: 1.6; color: #254b60; }
-.frontFace[aria-hidden="true"], .backFace[aria-hidden="true"] {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.tradeoff {
-  margin-top: 12px;
-  border-top: 1px solid var(--project-rule);
-  padding-top: 12px;
-}
-
-.tradeoff > span { display: block; font-size: .75rem; font-weight: 500; color: var(--v2-teal); margin-bottom: 6px; }
-.tradeoff p { color: var(--project-text); }
-.revealAction {
-  display: flex;
-  flex: none;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 46px;
-  padding: 8px 12px 8px 16px;
-  border-radius: 10px;
-  background: var(--project-tint);
-  color: var(--v2-teal);
-  text-align: left;
-  font-size: var(--type-caption);
+  font-size: .875rem;
   font-weight: 500;
-  cursor: pointer;
+  line-height: 1.5;
+  color: var(--v2-teal);
 }
 
-.actionIcon { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
-.decisionShell[data-open="true"] .actionIcon svg { transform: scaleX(-1); }
+.reason { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.reason h4 { max-width: 22ch; font-size: 1.625rem; }
+.reason p, .tradeoff p { font-size: .875rem; line-height: 1.56; color: #254b60; }
+.tradeoff { padding-top: 12px; border-top: 1px solid var(--project-rule); }
+.tradeoff > span { display: block; font-size: .8125rem; color: var(--v2-teal); font-weight: 500; margin-bottom: 4px; }
+.tradeoff p { color: var(--project-text); }
+
 .learningPanel {
   display: flex;
   flex: 1;
@@ -330,10 +287,15 @@
 
 @media (min-width: 768px) {
   .decisionShell { padding: 16px; gap: 10px; }
-  .decisionQuestion { min-height: 52px; padding-bottom: 7px; }
-  .tradeoff { margin-top: 9px; padding-top: 9px; }
-  .backFace p { line-height: 1.5; }
-  .decisionGrid:not(:has([data-open="true"])) .backFace { display: none; }
+  .reason { justify-content: flex-start; }
+  /* Keep comparisons aligned even when neighbouring questions wrap. */
+  @supports (grid-template-rows: subgrid) {
+    .decisionGrid { grid-auto-rows: auto auto minmax(min-content, 1fr) auto; row-gap: 10px; }
+    .decisionShell { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+    .reason { display: contents; }
+  }
+  .tradeoff { padding-top: 9px; }
+  .reason p, .tradeoff p { line-height: 1.5; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
@@ -342,8 +304,6 @@
   .identity h2 { font-size: 1.3125rem; }
   .tabs button { padding-inline: 10px; }
   .decisionShell { padding: 14px; }
-  .decisionQuestion { min-height: 66px; }
-  .backFace p { line-height: 1.5; }
 }
 
 @media (max-width: 767px) {
@@ -394,9 +354,7 @@
   .decisionGrid { position: relative; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .decisionSlide { grid-area: 1 / 1; }
   .decisionShell { gap: 16px; }
-  .frontFace { min-height: 220px; }
-  .frontFace h4 { font-size: 1.625rem; }
-  .backFace p { font-size: .9375rem; line-height: 1.55; }
+  .reason p, .tradeoff p { font-size: .9375rem; line-height: 1.55; }
   .learningPanel { padding: 20px; }
   .learningPanel h4 { font-size: 1.5rem; }
   .learningPanel > p { font-size: .9375rem; }
@@ -437,16 +395,10 @@
   .decisionHeading, .choiceSelectors { margin-bottom: 8px; }
   .choicesBody { padding-bottom: 0; }
   .decisionShell { padding: 13px; gap: 9px; }
-  .decisionQuestion { padding-bottom: 8px; }
-  .frontFace { min-height: 96px; }
-  /* A collapsed card must not reserve a full hidden explanation on short screens. */
-  .decisionGrid:has([data-selected="true"] [data-open="false"]) .backFace { display: none; }
-  .decisionShell[data-open="false"] .frontFace { justify-content: flex-start; padding-top: 10px; }
-  .decisionShell[data-open="true"] .revealAction {
-    position: sticky;
-    bottom: 0;
-    box-shadow: 0 0 0 8px white;
-  }
+  .reason h4 { font-size: 1.4rem; }
+  .reason { gap: 5px; }
+  .reason p, .tradeoff p { font-size: .875rem; line-height: 1.45; }
+  .tradeoff { padding-top: 8px; }
   .learningPanel { padding: 18px; }
 }
 
@@ -458,7 +410,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .revealAction:hover { color: var(--v2-ink); background: #dceee9; }
   .decisionHeading button:hover, .toolPager button:enabled:hover,
   .toolGrid button:hover { border-color: var(--v2-teal); background: var(--project-tint); }
   .tabs button[aria-selected="false"]:hover, .choiceSelectors button[aria-pressed="false"]:hover { color: var(--v2-teal); background: var(--project-tint); }
@@ -466,7 +417,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .viewer:not(:has(:focus-visible)) .view[data-selected="true"],
-  .decisionShell:not(:has(:focus-visible)) .faces > [aria-hidden="false"],
   .stack:not(:has(:focus-visible)) .toolDetail > div {
     transition: opacity 160ms var(--v2-ease);
   }
@@ -474,9 +424,6 @@
   @starting-style {
     .stack:not(:has(:focus-visible)) .toolDetail > div { opacity: 0; }
   }
-
-  .revealAction { transition: transform 140ms var(--v2-ease); }
-  .revealAction:active:not(:focus-visible) { transform: scale(.98); }
 }
 
 @media (forced-colors: active) {

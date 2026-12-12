@@ -169,7 +169,6 @@ export interface AboutIntroContent {
   emphasis: string
   dek: string
   direction: string
-  portraitSrc: string
   portraitAlt: string
 }
 
@@ -178,7 +177,6 @@ export const aboutIntro: AboutIntroContent = {
   emphasis: "users get stuck",
   dek: "I’m a product analyst in Lisbon. In support, I kept answering the same onboarding question. I wanted to know where people got stuck.",
   direction: "Now I work with product teams to turn the questions in our inbox into changes we can test. I’m particularly interested in making the first week easier for new customers.",
-  portraitSrc: '/images/profile/about-portrait.webp',
   portraitAlt: 'Alex Example, illustrated portrait',
 }
 

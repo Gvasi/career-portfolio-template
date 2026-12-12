@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
     // Qualities the image optimizer may serve: 75 is what every <Image> here requests.
     qualities: [75, 90],
   },
+  async redirects() {
+    return [
+      { source: "/projects", destination: "/#projects", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

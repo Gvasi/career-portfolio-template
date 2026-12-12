@@ -4,8 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { ImageResponse } from 'next/og'
 import { site, SITE_HOST } from '@/config/site'
 
-import type { ProjectCardData } from '@/components/sections/Projects/projectTypes'
-
 // The inputs live under src/assets (not public/): the bundler traces them into
 // the deployed output because `new URL(..., import.meta.url)` stays a literal,
 // hence the three separate constants. The fonts are Poppins (SIL OFL 1.1, see
@@ -34,7 +32,9 @@ async function loadAsset(url: URL, relativePath: string): Promise<Buffer | null>
   }
 }
 
-export async function socialCard(project?: ProjectCardData) {
+type CardDetails = { title: string; statusLabel: string; story: { subtitle: string } }
+
+export async function socialCard(project?: CardDetails) {
   const [portraitBuffer, regularFont, boldFont] = await Promise.all([
     loadAsset(PORTRAIT_URL, 'opengraph/portrait.png'),
     loadAsset(FONT_REGULAR_URL, 'fonts/poppins-regular.ttf'),
@@ -54,7 +54,6 @@ export async function socialCard(project?: ProjectCardData) {
 
   const identity = site.name
   const label = site.exampleContent ? 'Career portfolio template' : site.role
-  const subtitle = site.tagline + ' · ' + site.location.label
   const host = SITE_HOST.replace(/^www\./, '')
   const isProject = Boolean(project)
   const title = project?.title ?? identity
@@ -73,8 +72,8 @@ export async function socialCard(project?: ProjectCardData) {
           display: 'flex', fontSize: headingSize, fontWeight: 700, lineHeight: 1.06, letterSpacing: -3,
           marginTop: 32, marginBottom: 24,
         }}>{title}</div>
-        <div style={{ display: 'flex', color: '#38536a', fontSize: 32, lineHeight: 1.35, maxWidth: 596 }}>
-          {project?.story.intro ?? subtitle}
+        <div style={{ display: 'flex', whiteSpace: 'pre-wrap', color: '#38536a', fontSize: 32, lineHeight: 1.35, maxWidth: project ? 460 : 636 }}>
+          {project?.story.subtitle ?? (site.tagline + '\n' + site.location.label)}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', color: '#08796e', fontSize: 23, marginTop: 44 }}>
           <div style={{ width: 38, height: 3, backgroundColor: '#08796e', marginRight: 14 }}/>
@@ -84,7 +83,7 @@ export async function socialCard(project?: ProjectCardData) {
       {portrait && (
         // ImageResponse renders the image bytes directly, outside the browser.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={portrait} width={396} height={396} alt="" style={{ borderRadius: 24, objectFit: 'cover' }}/>
+        <img src={portrait} width={340} height={340} alt="" style={{ borderRadius: 24, objectFit: 'cover' }}/>
       )}
     </div>,
     { width: 1200, height: 630, fonts: fonts.length > 0 ? fonts : undefined }

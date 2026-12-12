@@ -5,7 +5,8 @@ import type { BotCheckHandle } from './BotCheck'
 import { analyticsHeaders, trackEvent } from '@/lib/analytics/client'
 
 /** The email lane. Submission state and the in-flight guard are shared with booking through the facade. */
-export function useEmailSubmission({ submittingRef, botCheck, selectedTopic, website, setIsSubmitting, setSubmissionError }: {
+export function useEmailSubmission({ visitor, submittingRef, botCheck, selectedTopic, website, setIsSubmitting, setSubmissionError }: {
+  visitor: { name: string; email: string }
   submittingRef: RefObject<boolean>
   botCheck: RefObject<BotCheckHandle | null>
   selectedTopic: string | null
@@ -14,7 +15,7 @@ export function useEmailSubmission({ submittingRef, botCheck, selectedTopic, web
   setSubmissionError: (value: string | null) => void
 }) {
   const [emailStep, setEmailStep] = useState<'form' | 'success'>('form')
-  const [emailFormData, setEmailFormData] = useState({ name: '', email: '', message: '' })
+  const [emailMessage, setEmailMessage] = useState('')
   const analyticsStarted = useRef(false)
 
   const startEmailAnalytics = useCallback(() => {
@@ -24,7 +25,7 @@ export function useEmailSubmission({ submittingRef, botCheck, selectedTopic, web
   const handleEmailSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
     if (submittingRef.current) return false
-    if (!emailFormData.name || !emailFormData.email || !emailFormData.message) return false
+    if (!visitor.name || !visitor.email || !emailMessage) return false
     setSubmissionError(null)
     submittingRef.current = true
     setIsSubmitting(true)
@@ -34,7 +35,7 @@ export function useEmailSubmission({ submittingRef, botCheck, selectedTopic, web
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...analyticsHeaders() },
-        body: JSON.stringify({ ...emailFormData, website, subject: selectedTopic || 'General', turnstileToken })
+        body: JSON.stringify({ ...visitor, message: emailMessage, website, subject: selectedTopic || 'General', turnstileToken })
       })
       if (res.ok) {
         setEmailStep('success')
@@ -48,13 +49,13 @@ export function useEmailSubmission({ submittingRef, botCheck, selectedTopic, web
     }
     finally { botCheck.current?.reset(); submittingRef.current = false; setIsSubmitting(false) }
     return false
-  }, [emailFormData, selectedTopic, website, botCheck, submittingRef, setIsSubmitting, setSubmissionError])
+  }, [visitor, emailMessage, selectedTopic, website, botCheck, submittingRef, setIsSubmitting, setSubmissionError])
 
   const resetEmail = useCallback(() => {
     setSubmissionError(null)
     setEmailStep('form')
-    setEmailFormData({ name: '', email: '', message: '' })
+    setEmailMessage('')
   }, [setSubmissionError])
 
-  return { emailStep, emailFormData, setEmailFormData, handleEmailSubmit, resetEmail, startEmailAnalytics }
+  return { emailStep, emailMessage, setEmailMessage, handleEmailSubmit, resetEmail, startEmailAnalytics }
 }

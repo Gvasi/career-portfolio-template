@@ -112,7 +112,7 @@ export default function MobileCredentials({ items }: { items: Credential[] }) {
   const recordStatus = (item: Credential) => item.type === 'degree' ? 'Degree in progress' : item.issuer === 'Layout sample' ? 'Layout sample' : 'Learning record'
   return (
     <section id="credentials" className={'section-shell ' + styles.section} data-credentials-section aria-labelledby={id + '-heading'}>
-      <header className={styles.heading}><span>The formal bit</span><h2 id={id + '-heading'}>Learning, with receipts.</h2></header>
+      <header className={styles.heading}><h2 id={id + '-heading'}>Education &amp; credentials<span>.</span></h2></header>
       <div
         ref={showcase}
         className={styles.wallet}
@@ -145,8 +145,8 @@ export default function MobileCredentials({ items }: { items: Credential[] }) {
       </div>
       <div className={styles.controls}>
         <div ref={menu} className={styles.indexMenu} onKeyDown={e => { if (e.key === 'Escape') { setIndexOpen(false); indexButton.current?.focus() } }}>
-          <button ref={indexButton} className={styles.indexToggle} type="button" aria-label="Browse all certificates" aria-expanded={indexOpen} aria-controls={id + '-index'} onClick={toggleIndex}>
-            All certificates <span aria-hidden="true">{items.length}</span><ChevronDown size={15}/>
+          <button ref={indexButton} className={styles.indexToggle} type="button" aria-expanded={indexOpen} aria-controls={id + '-index'} onClick={toggleIndex}>
+            All certificates <span>{items.length}</span><ChevronDown size={15}/>
           </button>
           {indexOpen && (
             <div className={styles.indexPanel} id={id + '-index'} aria-label="All certificates">
@@ -171,9 +171,9 @@ export default function MobileCredentials({ items }: { items: Credential[] }) {
           )}
         </div>
         <div className={styles.steps}>
-          <button type="button" aria-label="Previous certificate" disabled={moving || items.length < 2} onClick={() => choose(cursor - 1)}><ArrowLeft size={18}/></button>
+          <button type="button" aria-label="Previous certificate" disabled={items.length < 2} aria-disabled={moving || items.length < 2} onClick={() => choose(cursor - 1)}><ArrowLeft size={18}/></button>
           <span>{String(selected + 1).padStart(2, '0')} <span>/ {String(items.length).padStart(2, '0')}</span></span>
-          <button type="button" aria-label="Next certificate" disabled={moving || items.length < 2} onClick={() => choose(cursor + 1)}><ArrowRight size={18}/></button>
+          <button type="button" aria-label="Next certificate" disabled={items.length < 2} aria-disabled={moving || items.length < 2} onClick={() => choose(cursor + 1)}><ArrowRight size={18}/></button>
         </div>
       </div>
       <div className={styles.records} data-mobile-records>

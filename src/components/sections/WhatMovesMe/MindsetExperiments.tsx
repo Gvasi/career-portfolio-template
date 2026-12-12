@@ -2,7 +2,7 @@
 
 import { useId, useState, type CSSProperties } from 'react'
 import { InvoiceIllustration, PeopleIllustration } from './MindsetIllustrations'
-import { ReportWalkthrough, BookingWalkthrough } from './MindsetTactile'
+import { ReportWalkthrough, PilotWalkthrough } from './MindsetTactile'
 import { NOTES } from '@/content/home'
 
 function Caption({ captions, step, live = true }: { captions: readonly string[]; step: number; live?: boolean }) {
@@ -77,7 +77,7 @@ function ProofCard() {
   const [step, setStep] = useState(0)
   return (
     <div className="thought-scene">
-      <BookingWalkthrough step={step} onStep={setStep} />
+      <PilotWalkthrough step={step} onStep={setStep} />
       <Caption captions={NOTES.build.captions} step={step} />
     </div>
   )

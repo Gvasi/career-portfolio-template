@@ -7,6 +7,7 @@
   color: var(--v2-ink);
 }
 
+#notes-heading span { color: var(--note-teal); }
 #notes-heading {
   margin: 0 0 clamp(20px, 2.5vw, 36px);
   text-align: center;
@@ -121,7 +122,7 @@
 .note-label { color: var(--note-muted); }
 .note-value, .note-detail { text-align: right; }
 .note-value { font-weight: 500; }
-[data-tone="ai"] .note-label, [data-tone="proof"] .note-label {
+[data-tone="ai"] .note-label {
   font: 400 var(--type-caption) / 1.45 var(--font-code);
 }
 [data-tone="people"] .note-value, [data-tone="proof"] .note-label { font-size: 1rem; }
@@ -198,7 +199,8 @@
   font-weight: 500;
 }
 .mindset-labs :is(.launch-control, .report-next):focus-visible { border-radius: 999px; }
-.launch-control { padding: 0; border: 0; background: transparent; }
+.launch-control { display: inline-flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; }
+.launch-count { color: var(--note-muted); font: 500 .8125rem var(--font-fira-code), monospace; }
 
 .ai-scrubber {
   position: relative;

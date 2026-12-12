@@ -56,7 +56,7 @@ export function ConnectedSignoff(){
       <motion.span className="sg-invitation-back" aria-hidden="true" style={{y:reduced?0:pocketY,rotate:reduced?-3:pocketRotate}}/>
       <motion.span className="sg-invitation-paper-shadow" aria-hidden="true" style={{opacity:reduced?.2:paperShadowOpacity,y:reduced?0:pocketY,rotate:reduced?-3:pocketRotate}}/>
       <motion.span className="sg-invitation-paper" style={{y:reduced?0:paperY,rotate:reduced?1.5:paperRotate}}>
-        <span className="sg-invitation-monogram" aria-hidden="true">{site.monogram}<span>.</span></span>
+        <span className="sg-invitation-monogram" aria-hidden="true" data-initials={site.monogram} />
         <span className="sg-invitation-action" aria-hidden="true"><span className="sg-invitation-arrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5.75 18.25 18.25 5.75M6.75 5.75h11.5v11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span></span>
         <span className="sg-invitation-paper-lines" aria-hidden="true"><i/><i/></span>
         <span className="sg-invitation-label">{aboutCta.buttonText}</span>

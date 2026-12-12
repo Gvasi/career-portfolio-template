@@ -128,6 +128,7 @@
   border-bottom: 1px solid var(--project-rule);
 }
 
+.position { font-size: .875rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--project-text); }
 .indexMenu { min-width: 0; }
 
 .indexToggle,

@@ -140,49 +140,53 @@ export default function Projects({ items = PROJECTS }: { items?: ProjectCardData
       <div ref={activityRef} className={styles.catalogue}>
         <div className={styles.index} onPointerEnter={pauseOnMouse} onPointerLeave={resumeOnLeave} onFocusCapture={pauseOnFocus} onBlurCapture={resumeOnBlur}>
           <div className={styles.indexHeading}>
-            <div
-              ref={menuRef}
-              className={styles.indexMenu}
-              onBlur={event => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setIndexOpen(false)
-              }}
-              onKeyDown={event => {
-                if (event.key !== 'Escape' || !indexOpen) return
-                event.stopPropagation()
-                setIndexOpen(false)
-                indexButton.current?.focus()
-              }}
-            >
-              <button
-                ref={indexButton}
-                type="button"
-                className={styles.indexToggle}
-                aria-expanded={indexOpen}
-                aria-controls={indexOpen ? 'project-index' : undefined}
-                onClick={() => setIndexOpen(!indexOpen)}
+            {items.length > 3 ? (
+              <div
+                ref={menuRef}
+                className={styles.indexMenu}
+                onBlur={event => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setIndexOpen(false)
+                }}
+                onKeyDown={event => {
+                  if (event.key !== 'Escape' || !indexOpen) return
+                  event.stopPropagation()
+                  setIndexOpen(false)
+                  indexButton.current?.focus()
+                }}
               >
-                All projects <span>{pad(items.length)}</span><ChevronDown size={15} aria-hidden="true"/>
-              </button>
-              {indexOpen && (
-                <div id="project-index" role="group" className={styles.allProjects} aria-label="All projects">
-                  {items.map((item, index) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      data-project-card={item.id}
-                      aria-label={'Choose from index: ' + item.title}
-                      aria-pressed={preview.id === item.id}
-                      disabled={moving}
-                      onClick={() => chooseIndex(index)}
-                    >
-                      <span className={styles.choiceNumber}>{pad(index + 1)}</span>
-                      <span>{item.title}</span>
-                      <span className={styles.status} data-status={item.status}>{item.statusLabel}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+                <button
+                  ref={indexButton}
+                  type="button"
+                  className={styles.indexToggle}
+                  aria-expanded={indexOpen}
+                  aria-controls={indexOpen ? 'project-index' : undefined}
+                  onClick={() => setIndexOpen(!indexOpen)}
+                >
+                  All projects <span>{pad(items.length)}</span><ChevronDown size={15} aria-hidden="true"/>
+                </button>
+                {indexOpen && (
+                  <div id="project-index" role="group" className={styles.allProjects} aria-label="All projects">
+                    {items.map((item, index) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-project-card={item.id}
+                        aria-label={'Choose from index: ' + item.title}
+                        aria-pressed={preview.id === item.id}
+                        disabled={moving}
+                        onClick={() => chooseIndex(index)}
+                      >
+                        <span className={styles.choiceNumber}>{pad(index + 1)}</span>
+                        <span>{item.title}</span>
+                        <span className={styles.status} data-status={item.status}>{item.statusLabel}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <span className={styles.position}>Project {pad(previewIndex + 1)} of {pad(items.length)}</span>
+            )}
             {canRotate && (
               <button
                 type="button"

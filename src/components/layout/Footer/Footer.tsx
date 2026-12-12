@@ -1,7 +1,8 @@
+import { projects } from '@/content/projects'
 import Link from '../IntentLink'
 import SoundToggle from './SoundToggle'
 import { ArrowUpRight } from 'lucide-react'
-import { socialLinks, SocialIcon } from '../SocialLinks'
+import { professionalLinks, socialLinks, SocialIcon } from '../SocialLinks'
 import { site } from '@/config/site'
 import styles from '../SiteFrame.module.css'
 
@@ -25,33 +26,42 @@ export default function Footer() {
               </a>
             )}
           </div>
-          {!site.exampleContent && <nav aria-label="Professional profiles" className={styles.footerProfiles}>
-            <span className={styles.eyebrow}>Elsewhere</span>
-            <a href={site.github} target="_blank" rel="noopener noreferrer">
-              <SocialIcon name="GitHub" /><span>GitHub</span><ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
-              <SocialIcon name="LinkedIn" /><span>LinkedIn</span><ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          </nav>}
+          {professionalLinks.length > 0 && (
+            <nav aria-label="Professional profiles" className={styles.footerProfiles}>
+              <span className={styles.eyebrow}>Elsewhere</span>
+              {professionalLinks.map(link => (
+                <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer">
+                  <SocialIcon name={link.name} /><span>{link.name}</span><ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+          )}
         </div>
         {site.exampleContent && (
           <p className={styles.exampleNote}>
-            Alex and the career details on this site are fictional examples.{' '}
+            The career details in this demo are fictional.{' '}
             <a href="https://github.com/Gvasi/career-portfolio-template" target="_blank" rel="noopener noreferrer">Make this portfolio your own</a>
             {' '}with a template by{' '}
             <a href="https://www.gvasilakopoulos.com" target="_blank" rel="noopener noreferrer">George Vasilakopoulos</a>.
           </p>
         )}
-        {socialLinks.length > 0 && (
-          <nav className={styles.footerSocials} aria-label="Social profiles">
-            {socialLinks.map(link => (
-              <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${link.name} (opens in a new tab)`}>
-                <SocialIcon name={link.name} />
-              </a>
-            ))}
-          </nav>
-        )}
+        <div className={styles.footerLinks}>
+          {projects.length > 0 && (
+            <nav className={styles.footerStories} aria-label="Project stories">
+              {projects.map(({ id, title }) => <Link key={id} href={'/projects/' + id}>{title}</Link>)}
+              <Link href="/case-studies/data-alerts">BI case study</Link>
+            </nav>
+          )}
+          {socialLinks.length > 0 && (
+            <nav className={styles.footerSocials} aria-label="Social profiles">
+              {socialLinks.map(link => (
+                <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${link.name} (opens in a new tab)`}>
+                  <SocialIcon name={link.name} />
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
         <div className={styles.footerBase}>
           <small>© {new Date().getFullYear()} {site.name}. <span>All rights reserved.</span></small>
           <SoundToggle />

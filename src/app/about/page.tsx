@@ -1,3 +1,4 @@
+import { openGraphSite, ProfileSchema, twitterSite } from '@/app/siteMetadata'
 import { Metadata } from 'next'
 import { site } from '@/config/site'
 import Header from '@/components/layout/Header'
@@ -17,12 +18,14 @@ export const metadata: Metadata = {
     canonical: '/about',
   },
   openGraph: {
+    ...openGraphSite,
     title,
     description,
     url: '/about',
     type: 'profile',
   },
   twitter: {
+    ...twitterSite,
     card: 'summary_large_image',
     title,
     description,
@@ -35,10 +38,12 @@ export default function AboutPage() {
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <Header />
       <main id="main-content" className="section-stack relative">
-        <AboutExperience />
-        <div className="v2-container">
-          <WhatMovesMe />
-        </div>
+        <ProfileSchema description={description} />
+        <AboutExperience>
+          <div className="v2-container">
+            <WhatMovesMe />
+          </div>
+        </AboutExperience>
         <CredentialsVault />
         <ConnectedSignoff />
       </main>

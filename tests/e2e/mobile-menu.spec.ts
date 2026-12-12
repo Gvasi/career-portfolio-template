@@ -1,3 +1,4 @@
+import { site } from '../../src/config/site'
 import { expect, test } from '@playwright/test'
 
 // The phone navigation dialog (layout/Header/MobileMenu) at a phone viewport in
@@ -11,6 +12,14 @@ test('mobile menu lists Home, Projects and About, links to contact, and Home wor
 
   const menu = page.getByRole('dialog', { name: 'Navigation menu' })
   await expect(menu).toBeVisible()
+  if (site.exampleContent) {
+    await expect(menu.locator('a[href*="your-handle"]')).toHaveCount(0)
+  } else {
+    const profiles = menu.getByRole('navigation', { name: 'Professional profiles' })
+    await expect(profiles.getByRole('link')).toHaveText(['LinkedIn', 'GitHub'])
+    await expect(profiles.getByRole('link').first()).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\//)
+    await expect(profiles.getByRole('link').last()).toHaveAttribute('href', /^https:\/\/github\.com\//)
+  }
 
   const visibleNavLabels = await menu.locator('nav[aria-label="Main navigation"] a').evaluateAll(links =>
     links.filter(link => { const rect = link.getBoundingClientRect(); return rect.width > 0 && rect.height > 0 }).map(link => link.textContent?.trim()))

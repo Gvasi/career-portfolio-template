@@ -61,6 +61,8 @@ test('keyboard tabs wrap and let the visitor inspect a specific step', async ({ 
     await expect(tab(name)).toHaveAttribute('aria-selected', 'true')
   }
   await page.keyboard.press('Tab')
+  await expect(section.getByRole('link', { name: 'BI case study' })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(section.getByRole('button', { name: 'Pause simulation' })).toBeFocused()
   await page.keyboard.press('Space')
   await expect(section.getByRole('button', { name: 'Play simulation' })).toBeFocused()

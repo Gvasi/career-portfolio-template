@@ -88,7 +88,7 @@ export const HOW_I_WORK = {
 export const NOTES = {
   title: 'Notes from my desk',
   learning: {
-    title: 'A faster reply?',
+    title: 'One less lookup',
     actions: ['Ask an agent', 'Trace the parcel', 'Try an alert'],
     // Each report has a heading, a short detail and two [label, value] rows.
     // Add 'flag' for a problem or 'focus' for the next action.
@@ -99,7 +99,7 @@ export const NOTES = {
       { title: 'Delivery alert', detail: 'Inbox', rows: [['Ticket #202', 'Updated'], ['Last scan', 'Depot', 'focus']] },
     ],
     captions: [
-      'Would a daily report help me reply to customers sooner?',
+      'I’d put parcel updates in the ticket so agents can reply faster.',
       'I’d ask an agent to walk me through a late delivery.',
       'I notice they leave the inbox to look up the last parcel scan.',
       'I’d put the latest scan in the ticket and see if that saves a lookup.',
@@ -110,7 +110,7 @@ export const NOTES = {
     // Sample amounts in euros for the two invoices. Keep the captions in sync.
     amounts: [45, 45],
     captions: [
-      'I’d ask AI how a file import could inflate my monthly bill.',
+      'I’d check invoice IDs. AI can suggest duplicates to test.',
       'I copy the first invoice. The sample total jumps to €135.',
       'I see two bills for €45. Only one invoice number repeats.',
       'I keep one row per invoice number and check the total is €90.',
@@ -123,22 +123,25 @@ export const NOTES = {
     times: ['11:00', '12:00'],
     invitees: ['Customer', 'Host'],
     captions: [
-      'Imagine I’m helping a customer who joined a demo an hour early.',
+      'A shared invite could prevent a customer joining an hour early.',
       'I’d ask the customer and the host where they saw the time.',
       'I find an old email. The host moved the calendar event to noon.',
       'I’d put both guests on one invite and update it in place.',
     ],
   },
   build: {
-    title: 'A booking conflict',
-    event: 'Video call',
-    day: 'Monday',
-    times: ['13:00', '14:00'],
+    title: 'Would they use it twice?',
+    pilot: [
+      { title: 'Tool pilot', detail: 'Week 1', rows: [['Invited', '20'], ['Opened', '16']] },
+      { title: 'First task', detail: 'Week 1', rows: [['Opened', '16'], ['Finished', '4', 'flag']] },
+      { title: 'Second task', detail: 'Week 2', rows: [['Finished once', '4'], ['Came back', '4', 'focus']] },
+      { title: 'Next test', detail: 'Pilot', rows: [['Watch', 'First use'], ['Measure', 'Finishes', 'focus']] },
+    ],
     captions: [
-      'How would I handle two visitors choosing the same time?',
-      'I’d show each person the available times on their own clock.',
-      'I’d check again before saving. The first slot just filled up.',
-      'I’d offer the next hour and confirm it once the visitor agrees.',
+      'I’d look for a second use. Say 16 of 20 people try a new tool.',
+      'Only four finish the first task. Where did the other twelve stop?',
+      'All four come back. That’s promising, but it’s a tiny group.',
+      'I’d watch a first attempt before adding another feature.',
     ],
   },
 } as const

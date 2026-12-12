@@ -170,8 +170,7 @@ function DesktopCredentials({ items }: { items: Credential[] }) {
     <section id="credentials" className={'section-shell ' + styles.section} data-credentials-section aria-labelledby="credentials-title">
       <div className={styles.container}>
         <div className={styles.heading}>
-          <div className={`${styles.eyebrow} section-eyebrow section-eyebrow--gold`}><span aria-hidden="true"/><span>The formal bit</span><span aria-hidden="true"/></div>
-          <h2 id="credentials-title">Learning, with receipts.</h2>
+          <h2 id="credentials-title">Education &amp; credentials<span>.</span></h2>
         </div>
         <div
           ref={showcase}
@@ -212,12 +211,11 @@ function DesktopCredentials({ items }: { items: Credential[] }) {
               ref={indexButton}
               type="button"
               className={styles.indexToggle}
-              aria-label="Browse all certificates"
               aria-expanded={indexOpen}
               aria-controls={id + '-index'}
               onClick={() => setIndexOpen(!indexOpen)}
             >
-              All certificates <span aria-hidden="true">{pad(items.length)}</span><ChevronDown size={16}/>
+              All certificates <span>{pad(items.length)}</span><ChevronDown size={16}/>
             </button>
             {indexOpen && (
               <div id={id + '-index'} className={styles.allCertificates} aria-label="All certificates">
@@ -240,9 +238,9 @@ function DesktopCredentials({ items }: { items: Credential[] }) {
           </div>
           <div className={styles.progress} aria-hidden="true">{items.map((credential, index) => <span key={credential.id} data-active={index === selectedIndex}/>)}</div>
           <div className={styles.controls}>
-            <button type="button" aria-label="Previous certificate" disabled={moving || items.length < 2} onClick={() => choose(cursor - 1)}><ArrowLeft size={19}/></button>
+            <button type="button" aria-label="Previous certificate" disabled={items.length < 2} aria-disabled={moving || items.length < 2} onClick={() => choose(cursor - 1)}><ArrowLeft size={19}/></button>
             <span className={styles.count} aria-label={`Certificate ${selectedIndex + 1} of ${items.length}`}>{pad(selectedIndex + 1)}<span> / {pad(items.length)}</span></span>
-            <button type="button" aria-label="Next certificate" disabled={moving || items.length < 2} onClick={() => choose(cursor + 1)}><ArrowRight size={19}/></button>
+            <button type="button" aria-label="Next certificate" disabled={items.length < 2} aria-disabled={moving || items.length < 2} onClick={() => choose(cursor + 1)}><ArrowRight size={19}/></button>
           </div>
         </div>
         <div className={styles.detailsStack} data-credential-detail-area>

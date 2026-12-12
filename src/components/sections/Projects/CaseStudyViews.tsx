@@ -6,7 +6,6 @@ import { useMediaQuery } from '@/hooks/useMotionActivity'
 import { ToolMark } from '../TechStack/TechStack'
 import { BrandIcon } from '../TechStack/TechIcons'
 import { TOOL_MARKS } from '@/content/toolMarks'
-import { DecisionCard } from './StoryReveals'
 import type { ProjectCardData } from './projectTypes'
 import styles from './CaseStudy.module.css'
 import SelectionPanel from '@/components/ui/SelectionPanel'
@@ -38,11 +37,27 @@ export function DecisionsView({ project }: { project: ProjectCardData }) {
           </div>
         )}
         <div className={styles.decisionGrid} style={{ '--decision-columns': Math.min(3, story.decisions.length) } as CSSProperties}>
-          {story.decisions.map((item, i) => (
-            <SelectionPanel reserveSpace={mobile} className={styles.decisionSlide} key={item.label} active={!mobile || selected === i} offset={i < selected ? -1 : 1}>
-              <DecisionCard item={item}/>
-            </SelectionPanel>
-          ))}
+          {story.decisions.map((item, i) => {
+            const card = (
+              <article key={item.label} className={styles.decisionShell} aria-label={item.title}>
+                <p className={styles.decisionQuestion}>{item.question}</p>
+                <div className={styles.reason}>
+                  <h4>{item.title}</h4>
+                  <p>{item.body}</p>
+                </div>
+                <div className={styles.tradeoff}>
+                  <span>The trade-off</span>
+                  <p>{item.takeaway}</p>
+                </div>
+              </article>
+            )
+            if (!mobile) return card
+            return (
+              <SelectionPanel reserveSpace className={styles.decisionSlide} key={item.label} active={selected === i} offset={i < selected ? -1 : 1}>
+                {card}
+              </SelectionPanel>
+            )
+          })}
         </div>
       </div>
       <div id={`${uid}-learning`} className={styles.learningPanel} hidden={!learning}>

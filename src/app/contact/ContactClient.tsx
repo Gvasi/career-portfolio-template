@@ -41,7 +41,10 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
   const timeHeadingRef = useRef<HTMLParagraphElement>(null)
   const dateButtonRef = useRef<HTMLButtonElement>(null)
   const previousStage = useRef('')
-  const timePanelVisible = selectionStep === 'time' && !!form.selectedDate
+  // A refresh can remove the last time on a day. Keep the original in the
+  // summary, but only offer the time picker when there is a choice to make.
+  const offeredDate = form.availableTimes.length ? form.selectedDate : null
+  const timePanelVisible = selectionStep === 'time' && !!offeredDate
   const previousTimePanel = useRef(timePanelVisible)
 
   const stage = `${form.mode}-${form.mode === 'book' ? form.bookingStep : form.emailStep}`
@@ -59,7 +62,8 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
   const now = new Date()
   const isFirstMonth = form.currentMonth.getFullYear() === now.getFullYear() && form.currentMonth.getMonth() === now.getMonth()
   const validTime = !!form.selectedTime && form.availableTimes.includes(form.selectedTime)
-  const canContinue = !form.isLoadingSlots && (mobileCalendar && !timePanelVisible ? !!form.selectedDate : validTime)
+  const canContinue = !form.isLoadingSlots && !form.availabilityError && !!offeredDate
+    && ((mobileCalendar && !timePanelVisible) || validTime)
 
   useEffect(() => {
     if (previousStage.current && previousStage.current !== stage) headingRef.current?.focus({ preventScroll: true })
@@ -87,6 +91,7 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
     form.setBookingStep('select')
   }
   const startAgain = () => {
+    form.setVisitor({ name: '', email: '' })
     if (booking) {
       form.resetBooking()
       setSelectionStep('date')
@@ -96,8 +101,9 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
     }
   }
   const changeField = (field: MessageField, value: string) => {
-    if (booking) form.setBookingData({ ...form.bookingData, [field === 'message' ? 'notes' : field]: value })
-    else form.setEmailFormData({ ...form.emailFormData, [field]: value })
+    if (field !== 'message') form.setVisitor(previous => ({ ...previous, [field]: value }))
+    else if (booking) form.setBookingNotes(value)
+    else form.setEmailMessage(value)
   }
   const stageHeading = success
     ? (demo ? (booking ? 'Demo booking complete.' : 'Demo message complete.') : booking ? 'You’re on the calendar.' : 'Message received.')
@@ -123,8 +129,8 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
             <ConnectionHeading topic={form.selectedTopic} mode={form.mode} step={noteStep} />
             <ConnectionGraphic topic={form.selectedTopic} mode={form.mode} step={noteStep} />
             <div className="mt-5 hidden flex-wrap gap-x-5 lg:flex gap-y-3 text-sm text-slate-200 lg:flex-col">
-              {form.bookingEnabled && <span className="flex items-center gap-2"><Clock size={16} className="text-[#71dfce]" />{minutes ? `${minutes}-minute intro` : 'Intro call'}</span>}
-              {form.bookingEnabled && <span className="flex items-center gap-2"><Video size={16} className="text-[#71dfce]" />Google Meet</span>}
+              {booking && form.bookingEnabled && <span className="flex items-center gap-2"><Clock size={16} className="text-[#71dfce]" />{minutes ? `${minutes}-minute intro` : 'Intro call'}</span>}
+              {booking && form.bookingEnabled && <span className="flex items-center gap-2"><Video size={16} className="text-[#71dfce]" />Google Meet</span>}
               <span className="flex items-center gap-2"><MapPin size={16} className="text-[#71dfce]" />{site.location.label}</span>
             </div>
           </aside>
@@ -134,7 +140,11 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
               // Booking and message delivery are optional integrations; until they are configured the working path is direct email.
               <div className="contact-stage" data-contact-direct-email>
                 <h2 className="scroll-mt-24 text-xl font-semibold tracking-tight text-[#06254A]">Say hello by email.</h2>
-                <p className="mt-3 max-w-md text-base leading-7 text-slate-600">Booking and the message form aren’t switched on for this site yet. Write to me directly and I’ll reply from the same address.</p>
+                <p className="mt-3 max-w-md text-base leading-7 text-slate-600">
+                  {site.exampleContent
+                    ? 'This is a sample address. Add your own and visitors can email you without setting up a calendar.'
+                    : 'Tell me a little about the role, project or problem you’d like to discuss.'}
+                </p>
                 <a className={`${primaryButtonClass} mt-6`} href={`mailto:${site.contactEmail}`}>Email {site.contactEmail}<ArrowRight size={16} /></a>
               </div>
             ) : (<>
@@ -157,23 +167,20 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
             </div>
 
             {!success && !(booking && form.bookingStep === 'form') && (
-              <fieldset className="contact-topics">
-                <legend className="contact-topic-legend text-sm font-medium text-slate-600"><span>What’s on your mind? <span className="font-normal">(optional)</span></span><TopicHelp /></legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {TOPICS.map(({ id, label, Icon }) => (
-                    <button
-                      type="button"
-                      key={id}
-                      disabled={form.isSubmitting}
-                      aria-pressed={form.selectedTopic === id}
-                      onClick={() => form.handleTopicSelect(id)}
-                      className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-medium transition ${form.selectedTopic === id ? 'border-[#118578] bg-[#edfaf7] text-[#086d62]' : 'border-slate-200 text-slate-600 hover:border-slate-400'}`}
-                    >
-                      <Icon size={16} />{label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+              <TopicHelp>
+                {TOPICS.map(({ id, label, Icon }) => (
+                  <button
+                    type="button"
+                    key={id}
+                    disabled={form.isSubmitting}
+                    aria-pressed={form.selectedTopic === id}
+                    onClick={() => form.handleTopicSelect(id)}
+                    className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border px-2 text-sm font-medium transition ${form.selectedTopic === id ? 'border-[#118578] bg-[#edfaf7] text-[#086d62]' : 'border-slate-200 text-slate-600 hover:border-slate-400'}`}
+                  >
+                    <Icon size={16} />{label}
+                  </button>
+                ))}
+              </TopicHelp>
             )}
 
             <div key={stage} className="contact-stage">
@@ -213,9 +220,9 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
                   onMonthChange={form.setCurrentMonth}
                   daysInMonth={form.daysInMonth}
                   isDateAvailable={form.isDateAvailable}
-                  selectedDate={form.selectedDate}
+                  selectedDate={offeredDate}
                   onDateSelect={selectDate}
-                  selectedDateLabel={form.selectedDate ? form.formatDate(form.selectedDate) : 'Choose a date first'}
+                  selectedDateLabel={offeredDate ? form.formatDate(offeredDate) : 'Choose a date first'}
                   timeZone={form.timeZone}
                   visitorZoneLabel={visitorZoneLabel}
                   availableTimes={form.availableTimes}
@@ -232,9 +239,7 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
               ) : (
                 <MessageForm
                   mode={form.mode}
-                  values={booking
-                    ? { name: form.bookingData.name, email: form.bookingData.email, message: form.bookingData.notes }
-                    : form.emailFormData}
+                  values={{ ...form.visitor, message: booking ? form.bookingNotes : form.emailMessage }}
                   onFieldChange={changeField}
                   website={form.website}
                   onWebsiteChange={form.setWebsite}
@@ -259,6 +264,7 @@ export default function ContactClient({ initialIntent }: { initialIntent?: strin
                     longDate: dateLabel,
                     time: selectedTimeLabel,
                     details: `${visitorZoneLabel}${minutes ? ` · ${minutes} min` : ''} · ${topic}`,
+                    check: form.bookingCheck,
                     onChangeTime: changeTime,
                   } : undefined}
                 />

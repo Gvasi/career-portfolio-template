@@ -44,7 +44,8 @@ for (const width of [320, 375, 1280]) {
         for (let i = 1; i <= 3; i++) {
           await launch.click()
           await expect(card.locator('.flight-story')).toHaveAttribute('data-stage', String(i))
-          await expect(launch).toHaveAttribute('aria-disabled', 'false')
+          await expect(launch).toBeEnabled()
+          await expect(launch).toHaveAccessibleName(i === 3 ? /Replay pilot steps/ : /Next step in the pilot/)
           await captionFits(card)
         }
         if (width < 768) {

@@ -10,13 +10,13 @@ One object, imported by pages, components, emails and structured data alike. Cha
 
 | field | used by |
 |---|---|
-| `name`, `firstName`, `monogram` | header wordmark, phone menu, footer, page titles, structured data, email sender name and sign-off, the invitation envelope, the phone mock in the portfolio artwork |
+| `name`, `firstName`, `monogram` | header wordmark, phone menu, footer, page titles, structured data, email sender name and sign-off, the About invitation |
 | `role`, `tagline`, `description`, `keywords` | page metadata, the social preview image, the About metadata, structured data |
-| `location` | hero meta row, contact aside, footer, structured data, social preview image |
+| `location` | Home, About, Contact, footer, structured data and social preview. Set `timeZone` to an IANA time zone such as `Europe/Lisbon` for the About clock. |
 | `url` (or `NEXT_PUBLIC_SITE_URL`) | `metadataBase`, canonical URLs, sitemap, robots, structured data, email links, the analytics origin gate and the email `Message-ID` domain — set it before your first production build |
 | `contactEmail` | footer, contact page (direct email and error links), privacy page, acknowledgement `Reply-To`, structured data. This is the public address, not the private inbox (`CONTACT_TO_EMAIL`, see [setup](setup.md)) |
-| `github`, `linkedin` | hero links, footer, structured data |
-| `socialRail` | the side rail and the phone menu (TikTok, Instagram, YouTube, X, Facebook; delete the ones you do not use) |
+| `github`, `linkedin` | hero links, phone menu, footer, structured data |
+| `socialRail` | footer. Remove any TikTok, Instagram, YouTube, X or Facebook profiles you do not use. |
 | `chat` | optional footer chat row (for example a WhatsApp Business short link); leave `undefined` to omit the row |
 | `twitterHandle` | the `twitter:creator` card field, if you have one |
 | `assets` | paths of the About portrait, CV, favicon and Apple touch icon (the hero portrait keeps a fixed file name, see below) |
@@ -29,7 +29,7 @@ Email placeholders use the reserved `example.com` domain. Social links use `your
 |---|---|
 | `home.ts` | `hero` for the introduction, `codeStories` for the terminal, `HOW_I_WORK` for simulations, `NOTES` for About, `invitation` for the contact routes |
 | `career.ts` | `milestones` (career chapters with their illustrations), `credentials` (title, short title, issuer shown as text or a logo you may reproduce, year, skills, status, verification link), `aboutIntro`, `journeyHeading`, `aboutCta` |
-| `projects.ts` | Project IDs, names, status, links, artwork, decisions and tools. Each ID becomes a shareable `/projects/<id>` page, a social preview and an analytics identifier. |
+| `projects.ts` | Project IDs, names, status, links, artwork, decisions and tools. Each ID becomes a shareable `/projects/<id>` page, a social preview and an analytics identifier. Use the subtitle to explain what the project is. Add an optional `story.opening` if you want the full page to begin differently from the summary on Home. Its title and status appear on the share card and every story is linked from the footer. |
 | `illustrations.ts` | Editable sample data, control labels and spoken descriptions for the two example charts. Remove a project’s entry from `sampleModes` to use its static cover. |
 | `toolkit.tsx` | the tool catalogue with its marks, the two marquee rows, three explorer categories and plain-language tool descriptions |
 | `contact.ts` | the three topics, the progressive notes, the confirmation lines and the `?intent=` values that preselect a topic |
@@ -41,7 +41,7 @@ Story `map.kind` (`journey` / `workflow` / `questions`) and part `icon` names co
 | replace | with |
 |---|---|
 | `images/profile/portrait-source.png` | your hero portrait (square works best) — keep the file name; `pnpm dev` or `pnpm build` regenerates `portrait-256 … 1200.webp` and the sharing-card portrait from it |
-| `images/profile/about-portrait.webp` | your About portrait (portrait orientation, about 768×836) |
+| `images/profile/about-portrait.webp` | Your About portrait as a WebP under 180 KB. For a different file name, update `site.assets.aboutPortrait`. Write its alternative text in `aboutIntro.portraitAlt` in `src/content/career.ts`. |
 | `images/career/*.webp` | one landscape illustration or photograph per chapter (1280 px wide, about 3:2), referenced from `career.ts` |
 | `images/projects/portfolio-v2-desktop.png` and `portfolio-v2-mobile.png` | Your home page at 1265 × 791 and 375 × 750. The `site-preview` artwork also has an interactive booking example. |
 | `images/projects/research-dashboard.png`, `retention-signals.png` | your project covers (1448×1086, transparent background works best) |
@@ -82,6 +82,8 @@ Set `site.exampleContent` to `false` only after replacing Alex’s story and pro
 Also search the source for `Alex`, `Example`, `example.com`, `your-handle`, `Lisbon`, `Northwind`, `Harbourline` and `Porto`; every hit is a place that still refers to the fictional example.
 
 ### Toolkit and project detail layout
+
+The BI case study at `/case-studies/data-alerts` is a worked example with fictional activity counts. Edit its framing in `src/app/case-studies/data-alerts/story.ts` and the explanation in `page.tsx` next to it. Its model uses the same four feeds as the home simulation. Keep the equivalent SQL, CSV and browser results in sync and run `pnpm test:unit` after changing inputs. To remove the example, update its links in HowIWork and Footer, its sitemap entry and the matching tests.
 
 The toolkit explorer keeps the same frame when switching categories. It fits complete rows to the available viewport, then offers pages; phones show at most two rows. Edit `explorerCategories`, `marqueeRows` and `toolNotes` in `src/content/toolkit.tsx` together. Keep notes to about 25–35 words so the common note panel stays compact. The 20 tools are examples, not a recommendation to claim all of them. Keep only tools you can discuss from experience.
 

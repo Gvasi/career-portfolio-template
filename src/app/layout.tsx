@@ -1,4 +1,4 @@
-import { isDemoMode } from '@/lib/demo'
+import { indexable, openGraphSite, StructuredData, twitterSite } from './siteMetadata'
 import type { Metadata, Viewport } from "next"
 import { site, SITE_URL } from "@/config/site"
 import { PORTRAIT_SOURCE } from "@/components/sections/Hero/portraitLoader"
@@ -37,7 +37,6 @@ const firaCode = Fira_Code({
 })
 
 const title = site.exampleContent ? 'Career portfolio template · ' + site.name : `${site.name} — ${site.tagline}`
-const indexable = !site.exampleContent && !isDemoMode()
 
 export const metadata: Metadata = {
   title: {
@@ -55,14 +54,13 @@ export const metadata: Metadata = {
     description: site.description,
     type: "website",
     url: SITE_URL,
-    siteName: `${site.name} Portfolio`,
-    locale: "en_US",
+    ...openGraphSite,
   },
   twitter: {
     card: "summary_large_image",
     title,
     description: site.description,
-    ...(site.twitterHandle ? { creator: site.twitterHandle } : {}),
+    ...twitterSite,
   },
   robots: {
     index: indexable,
@@ -102,43 +100,37 @@ export default function RootLayout({
       <body className="font-[var(--font-poppins)] antialiased overflow-x-clip">
         <MotionPreferences>{children}</MotionPreferences>
         <AnalyticsPreferences />
-        {indexable && <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "Person",
-                  "@id": `${SITE_URL}/#person`,
-                  "name": site.name,
-                  "jobTitle": site.role,
-                  "description": site.description,
-                  "url": SITE_URL,
-                  "image": `${SITE_URL}${PORTRAIT_SOURCE}`,
-                  "email": site.contactEmail,
-                  "address": {
-                    "@type": "PostalAddress",
-                    "addressLocality": site.location.city,
-                    "addressCountry": site.location.countryCode
-                  },
-                  "knowsAbout": [...site.keywords],
-                  "sameAs": [site.github, site.linkedin, ...site.socialRail.map(link => link.href)]
-                },
-                {
-                  "@type": "WebSite",
-                  "@id": `${SITE_URL}/#website`,
-                  "name": `${site.name} Portfolio`,
-                  "url": SITE_URL,
-                  "description": site.description,
-                  "publisher": {
-                    "@id": `${SITE_URL}/#person`
-                  }
-                }
-              ]
-            })
-          }}
-        />}
+        <StructuredData data={{
+          "@graph": [
+            {
+              "@type": "Person",
+              "@id": `${SITE_URL}/#person`,
+              "name": site.name,
+              "jobTitle": site.role,
+              "description": site.description,
+              "url": SITE_URL,
+              "image": `${SITE_URL}${PORTRAIT_SOURCE}`,
+              "email": site.contactEmail,
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": site.location.city,
+                "addressCountry": site.location.countryCode
+              },
+              "knowsAbout": [...site.keywords],
+              "sameAs": [site.github, site.linkedin, ...site.socialRail.map(link => link.href)]
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              "name": `${site.name} Portfolio`,
+              "url": SITE_URL,
+              "description": site.description,
+              "publisher": {
+                "@id": `${SITE_URL}/#person`
+              }
+            }
+          ]
+        }} />
       </body>
     </html>
   )

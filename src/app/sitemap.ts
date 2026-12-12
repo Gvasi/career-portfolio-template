@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly',
       priority: 0.6,
     },
+    { url: BASE_URL + '/case-studies/data-alerts' },
     ...PROJECTS.map(({ id }) => ({ url: BASE_URL + '/projects/' + id })),
     { url: `${BASE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
   ]

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { BookingIllustration, NoteSheet } from './MindsetIllustrations'
+import { PilotIllustration, NoteSheet } from './MindsetIllustrations'
 import { NOTES } from '@/content/home'
 
 type StepProps = { step: number; onStep: (step: number) => void }
@@ -26,7 +26,6 @@ export function ReportWalkthrough({ step, onStep }: StepProps) {
       <button
         type="button"
         className="report-walkthrough"
-        aria-label="Explore the report"
         aria-description={`Step ${step + 1} of ${reports.length}. Tap or drag across the report, use the arrows, or press Enter to advance.`}
         data-exploring={dragging}
         onPointerDown={event => {
@@ -67,6 +66,7 @@ export function ReportWalkthrough({ step, onStep }: StepProps) {
         }}
         onClick={event => { if (event.detail === 0) onStep((step + 1) % (last + 1)) }}
       >
+        <span className="sr-only">Explore the report. </span>
         <span ref={zone} className="report-pointer-zone">
           <NoteSheet {...reports[step]} />
           <span className="report-track" aria-hidden="true">
@@ -76,28 +76,28 @@ export function ReportWalkthrough({ step, onStep }: StepProps) {
         </span>
       </button>
       <button type="button" className="report-next" onClick={() => onStep((step + 1) % reports.length)}>
-        {step === last ? 'Start again' : actions[step]}
+        {step === last ? 'Replay' : actions[step]}
       </button>
     </>
   )
 }
 
-export function BookingWalkthrough({ step, onStep }: StepProps) {
+export function PilotWalkthrough({ step, onStep }: StepProps) {
   const count = NOTES.build.captions.length
   const complete = step === count - 1
   return (
     <div className="flight-story" data-stage={step}>
       <div className="flight-story-action">
-        <BookingIllustration step={step} />
+        <PilotIllustration step={step} />
       </div>
       <button
         type="button"
         className="launch-control"
-        aria-label={complete ? 'Replay booking steps' : 'Next step in booking'}
-        aria-disabled={false}
+        aria-label={(complete ? 'Replay pilot steps' : 'Next step in the pilot') + ', ' + (step + 1) + ' of ' + count}
         onClick={() => onStep((step + 1) % count)}
       >
         <span className="launch-key">{complete ? 'Replay' : 'Next step'}</span>
+        <span aria-hidden="true" className="launch-count">{step + 1} / {count}</span>
       </button>
     </div>
   )

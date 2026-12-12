@@ -1,3 +1,4 @@
+import { openGraphSite, ProjectSchema, twitterSite } from '@/app/siteMetadata'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
@@ -27,12 +28,18 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const title = project.title + ' · ' + project.story.subtitle
   const description = project.story.summary
   const url = '/projects/' + project.id
+  const image = {
+    url: url + '/opengraph-image',
+    width: 1200,
+    height: 630,
+    alt: [project.title, project.story.subtitle, project.statusLabel].join(' · '),
+  }
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { type: 'article', title, description, url },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { ...openGraphSite, type: 'article', title, description, url, images: [image] },
+    twitter: { ...twitterSite, card: 'summary_large_image', title, description, images: [image] },
   }
 }
 
@@ -45,6 +52,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <Header />
       <main className={styles.page} id="main-content">
+        <ProjectSchema project={project} />
         <article>
           <div className={styles.opening}>
             <div className="v2-container">
@@ -53,7 +61,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <div>
                   <span className={styles.label}>{project.statusLabel}</span>
                   <h1>{project.title}</h1>
-                  <p>{story.summary}</p>
+                  <p className={styles.subtitle}>{story.subtitle}</p>
+                  <p>{story.opening ?? story.summary}</p>
                   <ProjectDestinations links={project.links} title={project.title}/>
                 </div>
                 <div className={styles.art}><ProjectArtwork project={project} /></div>

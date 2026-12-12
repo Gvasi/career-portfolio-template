@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { motion, MotionConfig, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { aboutIntro, journeyHeading, milestones } from '@/content/career'
@@ -32,7 +32,7 @@ function AboutHero({ reduced }: { reduced: boolean }) {
       </div>
       <figure className="ae-portrait-stack">
         <motion.div className="ae-portrait-column" {...enter(.22)}>
-          <Image src={aboutIntro.portraitSrc} alt={aboutIntro.portraitAlt} fill loading="eager" sizes="(max-width:767px) 32vw, (max-width:1100px) 32vw, 360px" />
+          <Image src={site.assets.aboutPortrait} alt={aboutIntro.portraitAlt} fill loading="eager" sizes="(max-width:767px) 32vw, (max-width:1100px) 32vw, 360px" />
         </motion.div>
         <LocalTime />
       </figure>
@@ -94,10 +94,12 @@ function CareerTimeline({ reduced }: { reduced: boolean }) {
   </section>
 }
 
-export default function AboutExperience() {
+export default function AboutExperience({ children }: { children: ReactNode }) {
   // Stable server markup; CSS suppresses motion before this preference hydrates.
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   return <MotionConfig reducedMotion="user">
-    <div className="about-experience"><AboutHero reduced={reduced}/><CareerTimeline reduced={reduced}/></div>
+    <div className="about-experience"><AboutHero reduced={reduced} /></div>
+    {children}
+    <div className="about-experience"><CareerTimeline reduced={reduced} /></div>
   </MotionConfig>
 }

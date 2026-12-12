@@ -3,6 +3,11 @@ import { Instagram, Github, Linkedin } from '@/components/ui/brandIcons'
 import { site } from '@/config/site'
 
 /** The footer and phone menu profiles come from the public site configuration. */
+export const professionalLinks = site.exampleContent ? [] : [
+  { name: 'LinkedIn', href: site.linkedin },
+  { name: 'GitHub', href: site.github },
+] as const
+
 export const socialLinks = site.exampleContent ? [] : site.socialRail
 
 type IconName = 'TikTok' | 'Instagram' | 'YouTube' | 'X' | 'Facebook' | 'GitHub' | 'LinkedIn' | 'Email' | 'WhatsApp' | 'Chat'

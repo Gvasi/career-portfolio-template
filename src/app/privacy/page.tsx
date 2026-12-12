@@ -1,3 +1,4 @@
+import { openGraphSite, twitterSite } from '@/app/siteMetadata'
 import type { Metadata } from 'next'
 import { site } from '@/config/site'
 import Header from '@/components/layout/Header'
@@ -12,12 +13,14 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: '/privacy' },
   openGraph: {
+    ...openGraphSite,
     title: `Privacy | ${site.name}`,
     description,
     url: '/privacy',
     type: 'website',
   },
   twitter: {
+    ...twitterSite,
     card: 'summary_large_image',
     title: `Privacy | ${site.name}`,
     description,

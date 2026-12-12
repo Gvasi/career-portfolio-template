@@ -45,18 +45,20 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
   const [bookingStep, setBookingStep] = useState<'select' | 'form' | 'success'>('select')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
-  const [bookingData, setBookingData] = useState({ name: '', email: '', notes: '' })
+  // The visitor is the same across modes. Keep the two message drafts separate.
+  const [visitor, setVisitor] = useState({ name: '', email: '' })
+  const [bookingNotes, setBookingNotes] = useState('')
 
   const calendar = useBookingAvailability()
   const { currentMonth, prime, changeMonth: changeCalendarMonth, isDateAvailable, getSlotsForDate, retryAvailability, timeZone } = calendar
-  const email = useEmailSubmission({ submittingRef, botCheck, selectedTopic, website, setIsSubmitting, setSubmissionError })
+  const email = useEmailSubmission({ visitor, submittingRef, botCheck, selectedTopic, website, setIsSubmitting, setSubmissionError })
 
   const setMode = useCallback((nextMode: 'book' | 'email') => {
     if (nextMode === modeState) return
     setSubmissionError(null)
-    if (nextMode === 'book') prime()
+    if (nextMode === 'book') prime(bookingStep === 'form')
     setModeState(nextMode)
-  }, [prime, modeState])
+  }, [prime, modeState, bookingStep])
 
   const setSelectedTime = useCallback((nextTime: string | null) => {
     setSubmissionError(null)
@@ -84,9 +86,21 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
     setSelectedTimeState(null)
   }, [currentMonth, isDateAvailable])
 
+  const availableTimes = selectedDate && isDateAvailable(selectedDate.getDate())
+    ? getSlotsForDate(selectedDate).map(slot => slot.time)
+    : []
+  let bookingCheck: string | null = null
+  if (bookingStep === 'form') {
+    if (calendar.isLoadingSlots) bookingCheck = 'Checking availability…'
+    else if (calendar.availabilityError) bookingCheck = 'I couldn’t check this time. Use Change time to retry.'
+    else if (!selectedTimeState || !availableTimes.includes(selectedTimeState)) {
+      bookingCheck = 'This time is no longer available. Choose another time.'
+    }
+  }
+
   const handleBookingSubmit = useCallback(async () => {
-    if (submittingRef.current) return false
-    if (!selectedDate || !selectedTimeState || !bookingData.name || !bookingData.email) return false
+    if (submittingRef.current || bookingCheck) return false
+    if (!selectedDate || !selectedTimeState || !visitor.name || !visitor.email) return false
     // The submitted end is the server's own instant for the chosen slot, never a reconstructed length.
     const slot = getSlotsForDate(selectedDate).find(candidate => candidate.time === selectedTimeState)
     if (!slot) {
@@ -102,7 +116,7 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
     try {
       const turnstileToken = await botCheck.current?.getToken()
       if (turnstileToken === undefined) throw new Error('The security check is not ready. Please try again.')
-      const attemptKey = `${slot.time}:${bookingData.email.trim().toLowerCase()}`
+      const attemptKey = `${slot.time}:${visitor.email.trim().toLowerCase()}`
       if (bookingAttempt.current?.slot !== attemptKey) bookingAttempt.current = { slot: attemptKey, id: crypto.randomUUID() }
       const res = await fetch('/api/schedule/book', {
         method: 'POST',
@@ -110,10 +124,10 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
         body: JSON.stringify({
           start: slot.time,
           end: slot.end,
-          name: bookingData.name,
-          email: bookingData.email,
+          name: visitor.name,
+          email: visitor.email,
           topic: selectedTopic,
-          notes: bookingData.notes,
+          notes: bookingNotes,
           website,
           timeZone,
           turnstileToken,
@@ -144,7 +158,7 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
     }
     finally { botCheck.current?.reset(); submittingRef.current = false; setIsSubmitting(false) }
     return false
-  }, [selectedDate, selectedTimeState, bookingData, selectedTopic, website, botCheck, getSlotsForDate, retryAvailability, timeZone])
+  }, [selectedDate, selectedTimeState, visitor, bookingNotes, bookingCheck, selectedTopic, website, botCheck, getSlotsForDate, retryAvailability, timeZone])
 
   const resetBooking = useCallback(() => {
     bookingAttempt.current = null
@@ -153,7 +167,7 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
     setBookingConfirmation(null)
     setSelectedDate(null)
     setSelectedTimeState(null)
-    setBookingData({ name: '', email: '', notes: '' })
+    setBookingNotes('')
     retryAvailability()
   }, [retryAvailability])
 
@@ -161,8 +175,6 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
     if (!date) return ''
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   }, [])
-
-  const availableTimes = getSlotsForDate(selectedDate).map(slot => slot.time)
 
   return {
     startEmailAnalytics: email.startEmailAnalytics,
@@ -178,11 +190,11 @@ export function useContactForm(initialIntent: string | null | undefined, botChec
     isLoadingSlots: calendar.isLoadingSlots, availabilityError: calendar.availabilityError, bookingEnabled: calendar.bookingEnabled, retryAvailability, timeZone, website, setWebsite,
     slotMinutes: calendar.slotMinutes,
     bookingStep, setBookingStep,
-    bookingData, setBookingData,
+    visitor, setVisitor, bookingNotes, setBookingNotes, bookingCheck,
     handleBookingSubmit,
     resetBooking,
     emailStep: email.emailStep,
-    emailFormData: email.emailFormData, setEmailFormData: email.setEmailFormData,
+    emailMessage: email.emailMessage, setEmailMessage: email.setEmailMessage,
     handleEmailSubmit: email.handleEmailSubmit,
     resetEmail: email.resetEmail,
     isSubmitting,

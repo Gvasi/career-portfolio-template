@@ -39,6 +39,8 @@ export type PartIcon =
 export interface ProjectStory {
   intro: string
   summary: string
+  /** Optional opening for a full story that already shows the product subtitle. */
+  opening?: string
   contribution: string
   map: {
     label: string

@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { ArrowDown, Download, MapPin } from 'lucide-react'
+import { professionalLinks } from '@/components/layout/SocialLinks'
 import { Github, Linkedin } from '@/components/ui/brandIcons'
 import { site } from '@/config/site'
 import { hero } from '@/content/home'
@@ -9,10 +10,7 @@ import portraitLoader, { PORTRAIT_SOURCE } from './portraitLoader'
 import HeroTerminal from './HeroTerminal'
 import './hero.css'
 
-const profiles = site.exampleContent ? [] : [
-  { name: 'LinkedIn', href: site.linkedin, Icon: Linkedin },
-  { name: 'GitHub', href: site.github, Icon: Github },
-]
+const profiles = professionalLinks.map(profile => ({ ...profile, Icon: profile.name === 'LinkedIn' ? Linkedin : Github }))
 
 function Portrait() {
   return (

@@ -58,7 +58,7 @@ for (const width of [320, 375, 768, 1280]) {
         await checkCaption(2)
         await report.press('ArrowRight')
         await checkCaption(3)
-        await card.getByRole('button', { name: 'Start again' }).press('Space')
+        await card.getByRole('button', { name: 'Replay', exact: true }).press('Space')
         await checkCaption(0)
       }
       if (index === 1) {
@@ -116,22 +116,19 @@ for (const width of [320, 375, 768, 1280]) {
         })
         expect(contrast).toBeGreaterThanOrEqual(4.5)
         const advance = card.locator('.launch-control')
-        const statuses = [['Open', 'Open'], ['Selected', 'Open'], ['Taken', 'Open'], ['Taken', 'Booked']]
-        await expect(labels).toHaveText([...NOTES.build.times])
-        await expect(values).toHaveText(statuses[0])
-        for (let step = 1; step <= 3; step++) {
-          await expect(advance).toHaveAttribute('aria-disabled', 'false')
-          await advance.press('Enter')
-          await expect(advance).toBeFocused()
+        for (const [step, state] of NOTES.build.pilot.entries()) {
+          if (step > 0) {
+            await advance.press('Enter')
+            await expect(advance).toBeFocused()
+          }
           await expect(card.locator('.flight-story')).toHaveAttribute('data-stage', String(step))
           await checkCaption(step)
-          await expect(labels).toHaveText([...NOTES.build.times])
-          await expect(values).toHaveText(statuses[step])
+          await expect(labels).toHaveText(state.rows.map(row => row[0]))
+          await expect(values).toHaveText(state.rows.map(row => row[1]))
         }
-        await expect(advance).toHaveAttribute('aria-disabled', 'false')
-        await card.getByRole('button', { name: 'Replay booking steps' }).press('Enter')
+        await card.getByRole('button', { name: 'Replay pilot steps' }).press('Enter')
         await checkCaption(0)
-        await expect(values).toHaveText(statuses[0])
+        await expect(values).toHaveText(['20', '16'])
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)

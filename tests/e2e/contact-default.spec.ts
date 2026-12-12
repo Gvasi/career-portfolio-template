@@ -27,6 +27,9 @@ for (const width of [375, 1280]) {
       if (width === 1280) await expect(aside.getByText(site.location.label)).toBeVisible()
       else await expect(aside.getByText(site.location.label)).toBeHidden()
       await expect(aside.getByText('Google Meet')).toHaveCount(0)
+      if (width === 375) {
+        await expect(page.getByRole('contentinfo')).not.toBeInViewport()
+      }
     })
   }
 }

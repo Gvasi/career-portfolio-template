@@ -8,9 +8,9 @@ export const site = {
   exampleContent: true,
   /** Full name, as shown in the header, the footer, page titles and emails. */
   name: 'Alex Example',
-  /** Used in the greeting, the email sign-off and the terminal's phone mock. */
+  /** Used in the greeting and the email sign-off. */
   firstName: 'Alex',
-  /** Two or three letters for the invitation envelope and the icon set. */
+  /** Two or three letters for the header, footer and About invitation. */
   monogram: 'AE',
   /** One-line role for page titles, the social preview image and structured data. */
   role: 'Product Analyst',
@@ -25,10 +25,10 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://portfolio.example.com').replace(/\/$/, ''),
   /** Public reply address shown to visitors and used as the Reply-To of acknowledgements. Not the notification inbox (that is CONTACT_TO_EMAIL). */
   contactEmail: 'hello@example.com',
-  /** The two primary profiles: hero links, footer links and structured data. */
+  /** The two primary profiles: hero, phone menu, footer and structured data. */
   github: 'https://github.com/your-handle',
   linkedin: 'https://www.linkedin.com/in/your-handle/',
-  /** Optional social profiles for the footer and the phone menu (any of TikTok, Instagram, YouTube, X, Facebook); delete the ones you do not use. */
+  /** Optional social profiles for the footer (any of TikTok, Instagram, YouTube, X, Facebook); delete the ones you do not use. */
   socialRail: [
     { name: 'TikTok', href: 'https://www.tiktok.com/@your-handle' },
     { name: 'Instagram', href: 'https://www.instagram.com/your-handle/' },
@@ -45,7 +45,7 @@ export const site = {
   // scripts/prepare-portrait.mjs and the static imports in portraitLoader.ts
   // read the fixed names.
   assets: {
-    /** Editorial portrait on the About page and in the portfolio project artwork. */
+    /** Editorial portrait on the About page. Set its alternative text in src/content/career.ts. */
     aboutPortrait: '/images/profile/about-portrait.webp',
     /** The document behind the "Download CV" action. */
     cv: '/documents/sample-cv.pdf',
