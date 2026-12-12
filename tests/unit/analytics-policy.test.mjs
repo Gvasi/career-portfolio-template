@@ -45,7 +45,7 @@ function harness({ origin = policy.ANALYTICS_ORIGIN, dnt = '0', sdkFails = false
     document: { referrer: 'https://www.google.com/search?q=private', cookie: '', createElement: () => ({}), head: { appendChild: el => scripts.push(el) } },
   }, dependencies)
   const save = value => storage.setItem(policy.CONSENT_KEY, JSON.stringify({ choice: value, at: Date.now() }))
-  return { api, save, events, scripts, window, location, stored, storage, config: () => config, imports: () => imports }
+  return { api, sdk, save, events, scripts, window, location, stored, storage, config: () => config, imports: () => imports }
 }
 
 test('consent expires, malformed values fail closed, and arbitrary routes/properties are excluded', () => {
@@ -113,11 +113,23 @@ test('withdrawal and owner exclusion stop an initialized SDK; blocked SDK never 
   assert.equal(JSON.stringify(blocked.api.analyticsHeaders()), '{}')
 })
 
+test('a session lookup failure cannot stop a contact request', async () => {
+  const h = harness()
+  h.save('accepted')
+  await h.api.syncAnalyticsConsent('accepted')
+  h.sdk.get_session_id = () => { throw new Error('Storage unavailable') }
+  assert.equal(JSON.stringify(h.api.analyticsHeaders()), '{}')
+})
+
 test('server outcomes require consent and production origin, run after response and reuse booking UUID', async () => {
-  const jobs = [], events = []
+  const jobs = [], events = [], diagnostics = []
   const api = moduleFrom('server', { process: { env: { VERCEL_ENV: 'production', NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: 'phc_test', NEXT_PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com' } } }, {
     './policy': policy, 'next/server': { after: work => jobs.push(work) },
-    'posthog-node': { PostHog: class { capture(event) { events.push(event) } async shutdown() {} } },
+    'posthog-node': { PostHog: class {
+      capture(event) { events.push(event) }
+      captureException(error, options) { diagnostics.push({ message: error.message, ...options }) }
+      async shutdown() {}
+    } },
   })
   const request = headers => ({ headers: new Headers(headers) })
   const headers = { origin: policy.ANALYTICS_ORIGIN, 'X-Analytics-Consent': 'accepted', 'X-POSTHOG-DISTINCT-ID': id }
@@ -127,6 +139,14 @@ test('server outcomes require consent and production origin, run after response 
   assert.equal(events.length, 0)
   await jobs[0]()
   assert.equal(events[0].uuid, id)
+  assert.equal(diagnostics.length, 0)
+  api.recordServerOutcome(request(headers), 'booking_failed')
+  await jobs[1]()
+  assert.deepEqual(JSON.parse(JSON.stringify(diagnostics)), [{
+    message: 'booking_failed',
+    distinctId: id,
+    properties: { $process_person_profile: false, $geoip_disable: true, $ip: null },
+  }])
   assert.equal(JSON.stringify(events).includes('email'), false)
 })
 

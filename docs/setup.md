@@ -6,8 +6,8 @@ For a guided run → personalise → deploy walkthrough, start with [Your first 
 
 ## Requirements
 
-- Node.js 22.15 or later (`package.json` `engines`). Tested with Node 22.22.0 and 24.21.0.
-- pnpm 10.34.5 (`packageManager`; `corepack enable` or a global install). Dependencies install from the frozen lockfile.
+- Node.js 22.22 or later (`package.json` `engines`). Tested with Node 22.22.0 and 24.21.0.
+- pnpm 10.34.10 (`packageManager`; `corepack enable` or a global install). Dependencies install from the frozen lockfile.
 - Chromium for Playwright if you want the browser tests: `npx playwright install chromium` (about 170 MB, once).
 
 After creating your repository from the template, clone it and enter its folder:
@@ -107,7 +107,7 @@ Even when configured, the SDKs load only on the origin given as `url` in `src/co
 
 1. Commit and push your personalised version to your own GitHub repository. Complete the [content checklist](customisation.md#6-search-and-replace-checklist) and tests first.
 2. In Vercel, create a **New Project**, connect GitHub if needed, and import **your repository**. Follow [Vercel's Git import guide](https://vercel.com/docs/git#deploying-a-git-repository) if it is not listed.
-3. Confirm the **Next.js** framework preset and repository root (the folder containing `package.json`). Use Node **24.x**, matching the reference deployment, and the pinned **pnpm 10.34.5** package manager. Keep the standard Next.js output settings; the build command is `pnpm build` and the install command is `pnpm install --frozen-lockfile`. Vercel documents its [Node version setting](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) separately.
+3. Confirm the **Next.js** framework preset and repository root (the folder containing `package.json`). Use Node **24.x**, matching the reference deployment, and the pinned **pnpm 10.34.10** package manager. Keep the standard Next.js output settings; the build command is `pnpm build` and the install command is `pnpm install --frozen-lockfile`. Vercel documents its [Node version setting](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) separately.
 4. Set `NEXT_PUBLIC_SITE_URL` to your intended public origin, such as `https://your-portfolio.vercel.app`, in the production environment variables before building. You can instead change the fallback `url` in `src/config/site.ts`; an environment value overrides it. This origin controls canonical URLs, sitemap, robots, structured data and the analytics gate. Leave `NEXT_PUBLIC_DEMO_MODE` **unset** and all optional service credentials absent for the direct-email path. Confirm `site.contactEmail` is your real public address and `site.exampleContent` is `false` only after replacing the sample content.
 5. Choose **Deploy**, wait for a successful build, and open the assigned URL. If its final domain differs from the origin you configured, update `NEXT_PUBLIC_SITE_URL` (or `site.url`) and redeploy: public variables are included at build time. Use the stable production domain, not a temporary preview URL.
 6. Check the actual hosted Home, About, Contact and Privacy pages, images, profile links and CV. Inspect page source for `rel="canonical"` and confirm its URL uses your domain; check `/robots.txt` and `/sitemap.xml` too. Contact should offer email to your address, not a simulated success or an unconfigured form. A mail link opens the visitor's email app; it is not server-side message delivery.

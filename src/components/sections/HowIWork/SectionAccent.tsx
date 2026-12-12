@@ -36,9 +36,8 @@ export default function SectionAccent({ id, variant = 'desktop' }: {
   const source = `/animations/how-i-work/${art.file}`
   const speed = variant === 'mobile' ? Math.min(art.speed, .82) : art.speed
 
-  useEffect(() => {
-    if (active) setRequested(true)
-  }, [active])
+  // Keep the player mounted after its first appearance so scrolling only pauses it.
+  if (active && !requested) setRequested(true)
 
   useEffect(() => {
     if (!requested || reduced || !canvas.current) return
@@ -46,7 +45,6 @@ export default function SectionAccent({ id, variant = 'desktop' }: {
     const controller = new AbortController()
     let disposed = false
     let instance: AnimationItem | undefined
-    setReady(false)
 
     async function load() {
       try {
@@ -81,6 +79,7 @@ export default function SectionAccent({ id, variant = 'desktop' }: {
       controller.abort()
       instance?.destroy()
       player.current = null
+      setReady(false)
     }
   }, [requested, reduced, source])
 

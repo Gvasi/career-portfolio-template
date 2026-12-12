@@ -15,7 +15,7 @@ const visitorZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'U
 
 /** Calendar month, the server's availability payload for it, and the day/slot lookups the form needs. */
 export function useBookingAvailability() {
-  const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [currentMonth, setCurrentMonth] = useState(() => new Date())
   // The server's payload is held whole: offered slots and their configured length arrive together.
   const [availability, setAvailability] = useState<AvailabilityPayload | null>(null)
   const [availabilityError, setAvailabilityError] = useState<string | null>(null)
@@ -25,26 +25,29 @@ export function useBookingAvailability() {
   const [timeZone, setTimeZone] = useState('')
   const [isLoadingSlots, setIsLoadingSlots] = useState(true)
 
-  // Seed from the shared cache when booking mode is entered, before the load effect runs.
-  const prime = useCallback(() => {
-    const cached = cachedAvailability(availabilityUrl(currentMonth, visitorZone()))
+  // Reset stale errors and show cached slots immediately when entering a month.
+  const seedMonth = useCallback((month: Date) => {
+    const zone = visitorZone()
+    const cached = cachedAvailability(availabilityUrl(month, zone))
+    setTimeZone(zone)
+    setAvailabilityError(null)
     setAvailability(cached ?? null)
     setIsLoadingSlots(!cached)
+    return cached
+  }, [])
+
+  const prime = useCallback(() => {
+    const cached = seedMonth(currentMonth)
     if (!cached) setAvailabilityVersion(version => version + 1)
-  }, [currentMonth])
+  }, [currentMonth, seedMonth])
 
   // Resolve capability in either form mode. An intent link may open email first,
   // and switching modes must not discard an in-flight "unconfigured" response.
   // Pending reads are shared with link preloading; only a departed month is ignored.
   useEffect(() => {
-    const zone = visitorZone()
-    setTimeZone(zone)
     let cancelled = false
+    const zone = visitorZone()
     const url = availabilityUrl(currentMonth, zone)
-    const cached = cachedAvailability(url)
-    setIsLoadingSlots(!cached)
-    setAvailabilityError(null)
-    setAvailability(cached ?? null)
     async function load() {
       try {
         const payload = await loadAvailability(url)
@@ -54,19 +57,27 @@ export function useBookingAvailability() {
         if (error instanceof BookingNotEnabledError) setBookingEnabled(false)
         else setAvailabilityError('I couldn’t load the calendar. Try again, or send me a message below.')
       } finally {
-        if (!cancelled) setIsLoadingSlots(false)
+        if (!cancelled) {
+          setTimeZone(zone)
+          setIsLoadingSlots(false)
+        }
       }
     }
     void load()
     return () => { cancelled = true }
   }, [currentMonth, availabilityVersion])
 
-  const retryAvailability = useCallback(() => { invalidateAvailability(); setAvailability(null); setIsLoadingSlots(true); setAvailabilityVersion(value => value + 1) }, [])
+  const retryAvailability = useCallback(() => {
+    invalidateAvailability()
+    setAvailabilityError(null)
+    setAvailability(null)
+    setIsLoadingSlots(true)
+    setAvailabilityVersion(value => value + 1)
+  }, [])
   const changeMonth = useCallback((month: Date) => {
     setCurrentMonth(month)
-    setIsLoadingSlots(true)
-    setAvailability(null)
-  }, [])
+    seedMonth(month)
+  }, [seedMonth])
 
   // Calendar helpers
   const daysInMonth = useMemo(() => {

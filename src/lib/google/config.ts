@@ -53,15 +53,6 @@ function parseTimeToMinutes(value: string | undefined, fallback: string) {
   return hours * 60 + minutes
 }
 
-function parsePositiveNumber(value: string | undefined, fallback: number) {
-  const parsed = value ? Number(value) : fallback
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    throw new GoogleWorkspaceConfigError('Slot duration must be a positive number.')
-  }
-
-  return parsed
-}
-
 function parseNonNegativeNumber(value: string | undefined, fallback: number) {
   const parsed = value ? Number(value) : fallback
 
@@ -257,7 +248,7 @@ export function getBookingConfig(): BookingAvailabilityConfig {
     googleAccountEmail: process.env.GOOGLE_WORKSPACE_GOOGLE_ACCOUNT_EMAIL?.trim() || '',
     organizerTimeZone,
     availabilityRules: buildAvailabilityRules(),
-    slotMinutes: parsePositiveNumber(process.env.GOOGLE_WORKSPACE_SLOT_MINUTES, 30),
+    slotMinutes: parsePositiveInteger(process.env.GOOGLE_WORKSPACE_SLOT_MINUTES, 30, 'Slot duration'),
     minNoticeHours: parseNonNegativeNumber(process.env.GOOGLE_WORKSPACE_MIN_NOTICE_HOURS, 24),
   }
 }

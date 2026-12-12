@@ -34,6 +34,22 @@ function localTimeAtMinute(day: DateTime, minuteOfDay: number): DateTime {
   })
 }
 
+function getMaxLookaheadDays() {
+  return parsePositiveInteger(
+    process.env.GOOGLE_WORKSPACE_MAX_AVAILABILITY_LOOKAHEAD_DAYS,
+    180,
+    'Maximum availability lookahead'
+  )
+}
+
+// Compare exact instants on the final day, even when the visitor is in another zone.
+function createBookingWindowCheck(config: BookingAvailabilityConfig) {
+  const now = DateTime.utc()
+  const earliest = now.plus({ hours: config.minNoticeHours })
+  const latest = now.plus({ days: getMaxLookaheadDays() })
+  return (start: DateTime) => start > earliest && start <= latest
+}
+
 function getAvailabilityRange({
   dateFrom,
   dateTo,
@@ -51,17 +67,12 @@ function getAvailabilityRange({
     62,
     'Maximum availability window'
   )
-  const maxLookaheadDays = parsePositiveInteger(
-    process.env.GOOGLE_WORKSPACE_MAX_AVAILABILITY_LOOKAHEAD_DAYS,
-    180,
-    'Maximum availability lookahead'
-  )
   const { start: viewerRangeStart, end: viewerRangeEnd } = parseAvailabilityRange({
     dateFrom,
     dateTo,
     timeZone: safeViewerTimeZone,
     maxWindowDays,
-    maxLookaheadDays,
+    maxLookaheadDays: getMaxLookaheadDays(),
   })
 
   return {
@@ -89,15 +100,8 @@ export function isSlotAlignedToAvailabilityRule(
     return false
   }
 
-  const nowWithNotice = DateTime.utc().plus({ hours: config.minNoticeHours })
-  const maxLookahead = parsePositiveInteger(
-    process.env.GOOGLE_WORKSPACE_MAX_AVAILABILITY_LOOKAHEAD_DAYS,
-    180,
-    'Maximum availability lookahead'
-  )
-  if (startUtc <= nowWithNotice || startUtc > DateTime.utc().plus({ days: maxLookahead })) {
-    return false
-  }
+  const canBook = createBookingWindowCheck(config)
+  if (!canBook(startUtc)) return false
 
   const organizerStart = startUtc.setZone(config.organizerTimeZone)
   const organizerEnd = endUtc.setZone(config.organizerTimeZone)
@@ -165,7 +169,7 @@ export function buildAvailabilitySlots({
       viewerTimeZone,
       organizerTimeZone: config.organizerTimeZone,
     })
-  const nowWithNotice = DateTime.utc().plus({ hours: config.minNoticeHours })
+  const canBook = createBookingWindowCheck(config)
   const slots: AvailabilitySlots = {}
 
   let organizerDay = queryStartUtc.setZone(config.organizerTimeZone).startOf('day')
@@ -183,7 +187,7 @@ export function buildAvailabilitySlots({
         const slotStartUtc = slotStart.toUTC()
         const slotEndUtc = slotEnd.toUTC()
 
-        if (slotStartUtc > nowWithNotice && !hasBusyConflict(busyRanges, slotStartUtc, slotEndUtc)) {
+        if (canBook(slotStartUtc) && !hasBusyConflict(busyRanges, slotStartUtc, slotEndUtc)) {
           const viewerSlot = slotStartUtc.setZone(safeViewerTimeZone)
           if (viewerSlot >= viewerRangeStart && viewerSlot <= viewerRangeEnd) {
             const dateKey = viewerSlot.toISODate()
@@ -196,7 +200,7 @@ export function buildAvailabilitySlots({
           }
         }
 
-        slotStart = slotStart.plus({ minutes: config.slotMinutes })
+        slotStart = slotEnd
       }
     }
 

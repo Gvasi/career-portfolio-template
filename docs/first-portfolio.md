@@ -4,12 +4,12 @@ Start by running the example as it is. Then change a name and a project, see tho
 
 ## 1. Check your tools
 
-You need [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/en/download) and [pnpm](https://pnpm.io/installation), plus an editor for the TypeScript files. Use **Node 24 LTS** for this walkthrough; the declared minimum is Node 22.15. The walkthrough was checked on Windows with Node 24.19.0. Use pnpm **10.34.5**, the version declared in `package.json`.
+You need [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/en/download) and [pnpm](https://pnpm.io/installation), plus an editor for the TypeScript files. Use **Node 24 LTS** for this walkthrough; the declared minimum is Node 22.22. The walkthrough was checked on Windows with Node 24.19.0. Use pnpm **10.34.10**, the version declared in `package.json`.
 
 If pnpm is not installed, one option after installing Node is:
 
 ```bash
-npm install --global pnpm@10.34.5
+npm install --global pnpm@10.34.10
 ```
 
 Open a terminal and check:
@@ -20,7 +20,7 @@ node --version
 pnpm --version
 ```
 
-If a command is not found, finish that tool's installation and reopen the terminal before continuing. The pnpm command should print `10.34.5`.
+If a command is not found, finish that tool's installation and reopen the terminal before continuing. The pnpm command should print `10.34.10`.
 
 ## 2. Run your copy unchanged
 

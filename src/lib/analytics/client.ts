@@ -170,12 +170,18 @@ export async function trackEvent(event: AnalyticsEvent, properties: EventPropert
 }
 
 export function analyticsHeaders(): Record<string, string> {
-  // A form submission must never wait for the optional analytics chunk or network.
-  if (!enabled()) return {}
-  const id = posthog?.get_distinct_id()
-  const session = posthog?.get_session_id()
-  return validAnonymousId(id ?? null) ? {
-    'X-Analytics-Consent': 'accepted', 'X-POSTHOG-DISTINCT-ID': id!,
-    ...(validAnonymousId(session ?? null) ? { 'X-POSTHOG-SESSION-ID': session! } : {}),
-  } : {}
+  // A blocked or failing SDK must never interrupt a message or booking.
+  if (!enabled() || !posthog) return {}
+  try {
+    const id = posthog.get_distinct_id()
+    if (!validAnonymousId(id)) return {}
+    const session = posthog.get_session_id()
+    return {
+      'X-Analytics-Consent': 'accepted',
+      'X-POSTHOG-DISTINCT-ID': id,
+      ...(session && validAnonymousId(session) ? { 'X-POSTHOG-SESSION-ID': session } : {}),
+    }
+  } catch {
+    return {}
+  }
 }

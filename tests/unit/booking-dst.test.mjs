@@ -53,6 +53,25 @@ const book = (start, overrides = {}) => createGoogleMeetBooking({
   topic: 'General', guestTimeZone: 'Europe/Athens', attemptId: randomUUID(), ...overrides,
 })
 
+test('the last day only offers starts up to the exact booking cutoff', async () => {
+  freezeClock('2026-09-19T17:00:00Z')
+  process.env.GOOGLE_WORKSPACE_MAX_AVAILABILITY_LOOKAHEAD_DAYS = '1'
+  const date = '2026-09-20'
+  const slots = buildAvailabilitySlots({ dateFrom: date, dateTo: date, viewerTimeZone: 'Europe/Athens', busyRanges: [] })
+  assert.deepEqual(slots[date].map(slot => localTime(slot.time)), ['18:30', '19:00'])
+  const cutoff = DateTime.fromISO('2026-09-20T17:00:00Z')
+  await book(cutoff)
+  await assert.rejects(book(cutoff.plus({ minutes: 30 })), BookingConflictError)
+  assert.equal(inserts, 1)
+})
+
+test('fractional slot durations are rejected before generating availability', () => {
+  process.env.GOOGLE_WORKSPACE_SLOT_MINUTES = '0.5'
+  assert.throws(() => buildAvailabilitySlots({
+    dateFrom: '2026-09-20', dateTo: '2026-09-20', viewerTimeZone: ZONE, busyRanges: [],
+  }), /Slot duration must be a positive integer/)
+})
+
 for (const { label, date, now } of CASES) {
   test(`availability opens at 18:30 Madrid on the ${label} (${date})`, () => {
     freezeClock(now)

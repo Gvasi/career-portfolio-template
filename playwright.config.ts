@@ -12,7 +12,14 @@ const webServer = process.env.PLAYWRIGHT_BASE_URL
   ? undefined
   : production
     ? { command: `npx next start -p ${port}`, url: baseURL, reuseExistingServer: false, timeout: 60_000 }
-    : { command: 'pnpm -s dev', url: baseURL, reuseExistingServer: true, timeout: 120_000, env: { PORT: String(port) } }
+    : {
+        command: 'pnpm -s dev',
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 120_000,
+        // Form tests intercept submissions. Keep a local site key out of the test dev server.
+        env: { PORT: String(port), NEXT_PUBLIC_TURNSTILE_SITE_KEY: '' },
+      }
 
 export default defineConfig({
   testDir: './tests/e2e',

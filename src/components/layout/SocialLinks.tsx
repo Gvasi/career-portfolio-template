@@ -1,4 +1,5 @@
-import { Instagram, Github, Linkedin, Mail, MessageCircle } from 'lucide-react'
+import { Mail, MessageCircle } from 'lucide-react'
+import { Instagram, Github, Linkedin } from '@/components/ui/brandIcons'
 import { site } from '@/config/site'
 
 /** The side rail and phone menu profiles come from the public site configuration. */

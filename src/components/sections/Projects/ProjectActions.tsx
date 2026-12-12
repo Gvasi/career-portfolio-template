@@ -2,7 +2,8 @@
 
 import { useId } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, ExternalLink, Github } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react'
+import { Github } from '@/components/ui/brandIcons'
 import type { ProjectLink } from './projectTypes'
 import styles from './ProjectActions.module.css'
 

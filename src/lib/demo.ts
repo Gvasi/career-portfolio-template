@@ -21,15 +21,17 @@ export function demoAvailability(dateFrom: string, dateTo: string, viewerTimeZon
   const viewer = viewerTimeZone && IANAZone.isValidZone(viewerTimeZone) ? viewerTimeZone : 'UTC'
   const slots: AvailabilityPayload['slots'] = {}
   const { start: first, end: last } = parseAvailabilityRange({
-    dateFrom, dateTo, timeZone: DEMO_ZONE, now,
+    dateFrom, dateTo, timeZone: viewer, now,
   })
   const earliest = now.plus({ hours: 24 })
-  for (let day = first; day <= last; day = day.plus({ days: 1 })) {
+  // A visitor's first day can include the previous afternoon in Lisbon.
+  const firstOrganizerDay = first.setZone(DEMO_ZONE).startOf('day')
+  for (let day = firstOrganizerDay; day <= last; day = day.plus({ days: 1 })) {
     if (day.weekday > 5) continue
     for (const clock of DEMO_TIMES) {
       const [hour, minute] = clock.split(':').map(Number)
       const start = day.set({ hour, minute })
-      if (start < earliest) continue
+      if (start < earliest || start < first || start > last) continue
       const end = start.plus({ minutes: slotMinutes })
       const key = start.setZone(viewer).toISODate()
       const time = start.toUTC().toISO()

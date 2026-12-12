@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Gvasi/career-portfolio-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Gvasi/career-portfolio-template/actions/workflows/ci.yml)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-0a2540.svg)](LICENSE)
-[![Node 22+](https://img.shields.io/badge/node-%E2%89%A5%2022.15-2dd4bf.svg)](package.json)
+[![Node 22+](https://img.shields.io/badge/node-%E2%89%A5%2022.22-2dd4bf.svg)](package.json)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FGvasi%2Fcareer-portfolio-template)
 
 A Next.js and TypeScript starter for a personal portfolio and digital CV, adapted from [my own portfolio](https://www.gvasilakopoulos.com).
@@ -27,7 +27,7 @@ Content lives in TypeScript files, with no visual editor or CMS. You should be c
 
 ## Use this template
 
-Requirements: Node.js 22.15 or later (**Node 24 LTS recommended**) and pnpm 10.34.5 (declared in `package.json`). New to running a project locally? [Build your first portfolio](docs/first-portfolio.md) walks through the tools, your first edits and deployment.
+Requirements: Node.js 22.22 or later (**Node 24 LTS recommended**) and pnpm 10.34.10 (declared in `package.json`). New to running a project locally? [Build your first portfolio](docs/first-portfolio.md) walks through the tools, your first edits and deployment.
 
 1. Choose **Use this template → Create a new repository** on GitHub.
 2. Clone your new repository and enter its folder. Replace the two example names below:

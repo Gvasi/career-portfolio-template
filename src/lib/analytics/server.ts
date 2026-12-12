@@ -17,7 +17,10 @@ export function recordServerOutcome(request: Request, event: 'contact_succeeded'
       })
       if (event.endsWith('_failed')) {
         // A fixed diagnostic never contains the provider error, request body or guest information.
-        client.captureException(new Error(event), id, { $process_person_profile: false, $geoip_disable: true, $ip: null })
+        client.captureException(new Error(event), {
+          distinctId: id,
+          properties: { $process_person_profile: false, $geoip_disable: true, $ip: null },
+        })
       }
       await client.shutdown()
     } catch { console.warn('Analytics delivery was unavailable; the contact outcome is unchanged.') }

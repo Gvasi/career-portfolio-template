@@ -51,6 +51,13 @@ const bookingRequest = (slot, overrides = {}) => new Request('http://localhost:3
   }),
 })
 
+test('availability rejects a date with trailing text instead of silently truncating it', async () => {
+  const request = new Request(`http://localhost:3000/api/schedule/availability?dateFrom=${DATE}oops&dateTo=${DATE}&timeZone=UTC`)
+  const response = await availability(request)
+  assert.equal(response.status, 400)
+  assert.match((await response.json()).error, /YYYY-MM-DD/)
+})
+
 for (const minutes of [15, 30, 60]) {
   test(`${minutes}-minute configuration: availability GET publishes the contract and the booking POST accepts an offered slot exactly`, async () => {
     process.env.GOOGLE_WORKSPACE_SLOT_MINUTES = String(minutes)

@@ -1,7 +1,6 @@
 import nextPlugin from "@next/eslint-plugin-next";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
-import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 
 const eslintConfig = [
@@ -21,7 +20,6 @@ const eslintConfig = [
     plugins: {
       "@next/next": nextPlugin,
       "@typescript-eslint": tsPlugin,
-      "react": reactPlugin,
       "react-hooks": reactHooksPlugin,
     },
     languageOptions: {
@@ -37,9 +35,7 @@ const eslintConfig = [
       "@typescript-eslint/no-unused-vars": "error",
     },
   },
-  // typescript-eslint's recommended set for TypeScript sources only. The React
-  // plugin stays registered without its legacy rule set: the automatic JSX
-  // runtime needs no React import and typed components need no PropTypes.
+  // typescript-eslint's recommended set for TypeScript sources only.
   ...tsPlugin.configs["flat/recommended"].map((config) => ({ ...config, files: ["**/*.{ts,tsx}"] })),
   {
     files: ["**/*.{ts,tsx}"],

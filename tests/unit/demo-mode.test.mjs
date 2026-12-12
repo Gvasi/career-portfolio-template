@@ -31,6 +31,15 @@ test('demo availability offers weekday slots from tomorrow, keyed by the viewer 
   }
 })
 
+test('a single viewer day can include the previous Lisbon workday and no adjacent dates', () => {
+  const viewer = 'Pacific/Kiritimati'
+  const saturday = '2026-09-19'
+  const { slots } = demoAvailability(saturday, saturday, viewer, 30, now)
+  assert.deepEqual(Object.keys(slots), [saturday])
+  assert.deepEqual(slots[saturday].map(slot => DateTime.fromISO(slot.time).setZone(viewer).toFormat('HH:mm')),
+    ['00:00', '03:00', '03:30', '04:00'])
+})
+
 test('demo availability falls back to UTC for an unknown time zone but rejects an invalid range', () => {
   const payload = demoAvailability('2026-09-14', '2026-09-16', 'Mars/Olympus', 30, now)
   assert.ok(Object.keys(payload.slots).length > 0)
