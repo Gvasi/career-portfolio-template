@@ -16,7 +16,7 @@
 }
 .scene * { transition: none; }
 .scene [data-tag="Login"] { --tint: #ede7fb; color: #6947bb; }
-.scene [data-tag="Refund"] { --tint: #ffeadc; color: #b94a20; }
+.scene [data-tag="Refund"] { --tint: #ffeadc; color: #a63d17; }
 .text { color: var(--ink); }
 .heading, .message, .label, .source { display: flex; align-items: center; }
 .heading {

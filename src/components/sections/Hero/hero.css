@@ -339,6 +339,16 @@
   .sg-refined-terminal-body { font-size: .74rem; padding-inline: 10px; }
 }
 
+/* Leave room for wider glyph metrics before and after the web fonts load. */
+@media (max-width: 374px) {
+  .sg-hero-actions { gap: 14px; }
+  .sg-hero-actions .sg-primary-link { padding-inline: 14px; gap: 6px; }
+}
+
+@media (max-width: 339px) {
+  .sg-hero-actions .sg-primary-link svg { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sg-hero *, .sg-hero *::before, .sg-hero *::after { animation: none !important; transition: none !important; }
   .sg-hero-actions a:hover svg { transform: none; }

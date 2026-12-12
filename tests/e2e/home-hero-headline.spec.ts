@@ -131,3 +131,18 @@ test('homepage hero keeps mobile actions side by side without overlap', async ({
     expect(layout.actionRight).toBeLessThanOrEqual(layout.viewportWidth)
   }
 })
+
+test('narrow hero actions fit together with wide fallback glyphs', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 })
+  await page.goto('/')
+  await page.addStyleTag({ content: '.sg-hero-actions a { font-family: Verdana, sans-serif !important; letter-spacing: .025em !important; }' })
+  for (const width of [320, 340, 360, 375]) {
+    await page.setViewportSize({ width, height: 812 })
+    const links = page.locator('#home .sg-hero-actions a')
+    const [projects, cv] = await links.evaluateAll(nodes => nodes.map(a => a.getBoundingClientRect().toJSON()))
+    expect(Math.abs(projects.top - cv.top)).toBeLessThanOrEqual(2)
+    expect(projects.right).toBeLessThan(cv.left)
+    expect(cv.right).toBeLessThanOrEqual(width)
+    expect(Math.min(projects.height, cv.height)).toBeGreaterThanOrEqual(44)
+  }
+})

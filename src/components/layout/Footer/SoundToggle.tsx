@@ -15,10 +15,8 @@ export default function SoundToggle() {
       type="button"
       className={styles.sound}
       onClick={() => setSoundEnabled(!enabled)}
-      aria-label="Interaction sounds"
-      aria-pressed={enabled}
     >
-      <Icon aria-hidden="true" size={16} strokeWidth={1.8} /> Sound {enabled ? 'on' : 'off'}
+      <Icon aria-hidden="true" size={16} strokeWidth={1.8} /> {enabled ? 'Mute sound' : 'Enable sound'}
     </button>
   )
 }
